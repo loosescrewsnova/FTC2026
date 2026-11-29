@@ -99,7 +99,7 @@ public class ScoringBlue extends OpMode {
     @Override
     public void start() {
         intake.run();
-        shooter.run(0.7);
+        shooter.run(0.5);
         feeder.stop();
         state = AutoState.TO_POINT_1;
         follower.follow(path1);

@@ -78,7 +78,7 @@ public class BlueWait extends OpMode {
     public void start() {
         limelight.start();
         intake.run();
-        shooter.run();
+        shooter.run(0.5);
         feeder.stop();
 
         state = AutoState.DRIVING_TO_SHOOTING_POSE;

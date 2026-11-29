@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode.Auto.Red;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -15,18 +15,19 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
-@Autonomous(name = "Pedropath1Red")
-public class pedropath1red extends OpMode {
+@Autonomous(name = "ScoringRed", group = "Reds")
+public class ScoringRed extends OpMode {
 
     private static final double FEEDER_START_DELAY_SECONDS = 1.0;
     private static final double FEEDING_TIME_SECONDS = 7.5;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose startPose = poseFactory.of(11.12, 103.46, 109);
-    private final Pose firstPointPose = poseFactory.of(29.59, 28.96, 109);
-    private final Pose collectionPointPose = poseFactory.of(6.39, 8.09, 80);
-    private final Pose activationPose = poseFactory.of(56.9, 14.6, 90);
+    // Route headings are field-facing angles in degrees.
+    private final Pose startPose = poseFactory.of(11.12, 103.46, 284);
+    private final Pose firstPointPose = poseFactory.of(29.59, 28.96, 284);
+    private final Pose shootingPose = poseFactory.of(56.91, 15.5, 270);
+    private final Pose collectionPointPose = poseFactory.of(6.39, 8.09, 250);
     private final Pose path4ControlPoint = poseFactory.of(39.95, 50.17, 0);
     private final Pose path4EndPose = poseFactory.of(8.94, 108.12, 0);
 
@@ -36,17 +37,16 @@ public class pedropath1red extends OpMode {
     private Feeder feeder;
     private ElapsedTime stateTimer;
 
-    private Path path1;
-    private Path path2;
-    private Path path3;
+    private Path pathToFirstPoint;
+    private Path path2ToShooting;
+    private Path pathToCollection;
     private Path path4;
-
     private enum AutoState {
-        TO_POINT_1,
-        TO_COLLECTION_POINT,
-        TO_ACTIVATION_POINT,
+        TO_FIRST_POINT,
+        TO_SHOOTING_POSITION,
         WAITING_TO_FEED,
         FEEDING,
+        TO_COLLECTION_POINT,
         TO_PATH4_END,
         COMPLETE
     }
@@ -61,24 +61,24 @@ public class pedropath1red extends OpMode {
         feeder = new Feeder(hardwareMap);
         stateTimer = new ElapsedTime();
 
-        path1 = line(startPose, firstPointPose)
+        pathToFirstPoint = line(startPose, firstPointPose)
                 .linear(startPose, firstPointPose);
-        path2 = line(firstPointPose, collectionPointPose)
-                .linear(firstPointPose, collectionPointPose);
-        path3 = line(collectionPointPose, activationPose)
-                .linear(collectionPointPose, activationPose);
-        path4 = curve(activationPose, path4ControlPoint, path4EndPose)
-                .linear(activationPose, path4EndPose);
+        path2ToShooting = line(firstPointPose, shootingPose)
+                .linear(firstPointPose, shootingPose);
+        pathToCollection = line(shootingPose, collectionPointPose)
+                .linear(shootingPose, collectionPointPose);
+        path4 = curve(collectionPointPose, path4ControlPoint, path4EndPose)
+                .linear(collectionPointPose, path4EndPose);
 
         follower.setPose(startPose);
         feeder.stop();
 
         telemetry.addLine("Pedropath1Red ready");
-        telemetry.addData("Start", "(%.2f, %.2f) | %.0f°",
+        telemetry.addData("Start", "(%.2f, %.2f) | %.0f째",
                 startPose.x(), startPose.y(), Math.toDegrees(startPose.heading()));
-        telemetry.addData("Feeder activation", "(%.2f, %.2f) | %.0f°",
-                activationPose.x(), activationPose.y(), Math.toDegrees(activationPose.heading()));
-        telemetry.addData("Path 4 end", "(%.2f, %.2f) | %.0f°",
+        telemetry.addData("Shooting position", "(%.2f, %.2f) | %.0f째",
+                shootingPose.x(), shootingPose.y(), Math.toDegrees(shootingPose.heading()));
+        telemetry.addData("Path 4 end", "(%.2f, %.2f) | %.0f째",
                 path4EndPose.x(), path4EndPose.y(), Math.toDegrees(path4EndPose.heading()));
         telemetry.update();
     }
@@ -86,10 +86,10 @@ public class pedropath1red extends OpMode {
     @Override
     public void start() {
         intake.run();
-        shooter.run(0.7);
+        shooter.run(0.5);
         feeder.stop();
-        state = AutoState.TO_POINT_1;
-        follower.follow(path1);
+        state = AutoState.TO_FIRST_POINT;
+        follower.follow(pathToFirstPoint);
     }
 
     @Override
@@ -97,21 +97,14 @@ public class pedropath1red extends OpMode {
         follower.update();
 
         switch (state) {
-            case TO_POINT_1:
+            case TO_FIRST_POINT:
                 if (!follower.isBusy()) {
-                    state = AutoState.TO_COLLECTION_POINT;
-                    follower.follow(path2);
+                    state = AutoState.TO_SHOOTING_POSITION;
+                    follower.follow(path2ToShooting);
                 }
                 break;
 
-            case TO_COLLECTION_POINT:
-                if (!follower.isBusy()) {
-                    state = AutoState.TO_ACTIVATION_POINT;
-                    follower.follow(path3);
-                }
-                break;
-
-            case TO_ACTIVATION_POINT:
+            case TO_SHOOTING_POSITION:
                 if (!follower.isBusy()) {
                     follower.stop();
                     stateTimer.reset();
@@ -131,6 +124,13 @@ public class pedropath1red extends OpMode {
                 if (stateTimer.seconds() >= FEEDING_TIME_SECONDS) {
                     feeder.stop();
                     shooter.stop();
+                    state = AutoState.TO_COLLECTION_POINT;
+                    follower.follow(pathToCollection);
+                }
+                break;
+
+            case TO_COLLECTION_POINT:
+                if (!follower.isBusy()) {
                     state = AutoState.TO_PATH4_END;
                     follower.follow(path4);
                 }
@@ -150,7 +150,7 @@ public class pedropath1red extends OpMode {
 
         telemetry.addData("Route state", state);
         telemetry.addData("Follower busy", follower.isBusy());
-        telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
+        telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f째",
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()));
         if (state == AutoState.WAITING_TO_FEED) {
