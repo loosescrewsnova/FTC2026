@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Auto;
+package org.firstinspires.ftc.teamcode.Auto.Blue;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -10,7 +10,7 @@ import static com.pedropathing.api.Paths.*;
 import com.pedropathing.paths.Path;
 
 @Autonomous(name = "BackupAutoPath")
-public class BackupAutoPath extends OpMode {
+public class BlueDeadPath extends OpMode {
 
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();

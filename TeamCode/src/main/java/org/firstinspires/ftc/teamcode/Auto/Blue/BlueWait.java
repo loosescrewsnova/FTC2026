@@ -22,6 +22,7 @@ public class BlueWait extends OpMode {
 
     private static final int APRILTAG_PIPELINE = 8;
     private static final double FEEDING_TIME_SECONDS = 9;
+    private static final double RETURN_AFTER_SECONDS = 25;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose startPose = poseFactory.of(132.4, 34.6, 270);
@@ -33,9 +34,9 @@ public class BlueWait extends OpMode {
     private Feeder feeder;
     private Limelight3A limelight;
     private ElapsedTime stateTimer;
+    private ElapsedTime autoTimer;
 
     private Path pathToShootingPose;
-    private Path pathBackToStart;
 
     private enum AutoState {
         DRIVING_TO_SHOOTING_POSE,
@@ -55,14 +56,12 @@ public class BlueWait extends OpMode {
         feeder = new Feeder(hardwareMap);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         stateTimer = new ElapsedTime();
+        autoTimer = new ElapsedTime();
 
         limelight.pipelineSwitch(APRILTAG_PIPELINE);
 
         pathToShootingPose = line(startPose, shootingPose)
                 .linear(startPose, shootingPose);
-        pathBackToStart = line(shootingPose, startPose)
-                .linear(shootingPose, startPose);
-
         follower.setPose(startPose);
         feeder.stop();
 
@@ -82,6 +81,7 @@ public class BlueWait extends OpMode {
         feeder.stop();
 
         state = AutoState.DRIVING_TO_SHOOTING_POSE;
+        autoTimer.reset();
         follower.follow(pathToShootingPose);
     }
 
@@ -90,6 +90,14 @@ public class BlueWait extends OpMode {
         follower.update();
 
         boolean seesAprilTag = seesAprilTag();
+
+        // The 25-second limit is measured from the start of the autonomous path.
+        // Return even if the robot is still driving out or never sees an AprilTag.
+        if (state != AutoState.RETURNING_TO_START
+                && state != AutoState.COMPLETE
+                && autoTimer.seconds() >= RETURN_AFTER_SECONDS) {
+            beginReturnToStart();
+        }
 
         switch (state) {
             case DRIVING_TO_SHOOTING_POSE:
@@ -112,8 +120,7 @@ public class BlueWait extends OpMode {
                     feeder.stop();
                     intake.stop();
                     shooter.stop();
-                    state = AutoState.RETURNING_TO_START;
-                    follower.follow(pathBackToStart);
+                    beginReturnToStart();
                 }
                 break;
 
@@ -130,6 +137,8 @@ public class BlueWait extends OpMode {
 
         telemetry.addData("Route state", state);
         telemetry.addData("AprilTag visible", seesAprilTag);
+        telemetry.addData("Auto time", "%.1f / %.1f s",
+                autoTimer.seconds(), RETURN_AFTER_SECONDS);
         telemetry.addData("Follower busy", follower.isBusy());
         telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
                 follower.pose().x(), follower.pose().y(),
@@ -155,6 +164,18 @@ public class BlueWait extends OpMode {
         }
 
         return false;
+    }
+
+    private void beginReturnToStart() {
+        intake.stop();
+        shooter.stop();
+        feeder.stop();
+        state = AutoState.RETURNING_TO_START;
+
+        Pose currentPose = follower.pose();
+        Path pathBackToStart = line(currentPose, startPose)
+                .linear(currentPose, startPose);
+        follower.follow(pathBackToStart);
     }
 
     private void stopMechanisms() {
