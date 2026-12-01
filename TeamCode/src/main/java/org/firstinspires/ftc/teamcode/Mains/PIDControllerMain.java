@@ -65,7 +65,8 @@ public class PIDControllerMain extends LinearOpMode {
             feeder.feeder(gamepad1);
             pollenPusher.pollenPusher(gamepad1);
 
-            telemetry.addData("Shooter power", shooter.getShooterPower());
+            telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());
+            telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
             telemetry.addData("Intake power", Intake.getIntakePower());
             telemetry.addData("Outtake power", Intake.getOuttakePower());
             telemetry.addData("Feeder power", Feeder.getFeedPower());
