@@ -15,11 +15,11 @@ public class BlueDeadPath extends OpMode {
     private Follower follower;
     private final PoseFactory p = PoseFactory.degrees();
 
-    private final Pose startPose1 = p.of(128.9, 29.0, 120);
+    private final Pose startPose1 = p.of(133.4, 59.1, 90);
     private final Pose park1 = p.of(115.0, 53.5, 120);
 
     private final Pose getStartPose1 = p.of(115.0, 53.5, 139);
-    private final Pose park2 = p.of(129.37,40.85 , 139);
+    private final Pose park2 = p.of(131.09, 36.11, 90);
 
     private Path goToPark1;
     private Path goToPark2;

@@ -20,11 +20,16 @@ public class ScoringBlueVihaan extends OpMode {
 
     private static final double STATIONARY_WAIT_SECONDS = 7.5;
     private static final double GARDEN_WAIT_SECONDS = 4.0;
+    // Tune these against the measured pose shown in telemetry at point 2.
+    public static double POINT_2_POSITION_TOLERANCE_INCHES = 0.75;
+    public static double POINT_2_HEADING_TOLERANCE_DEGREES = 2.0;
+    public static double POINT_2_ALIGNMENT_SETTLE_SECONDS = 0.25;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Coordinates and headings supplied for this route (heading values are degrees).
-    private final Pose startPose = poseFactory.of(130.0, 32.4, 106);
+    private final Pose startPose = poseFactory.of(133.4, 59.1, 90);
+    private final Pose firstControlPose = poseFactory.of(107.57, 83.07, 90);
     private final Pose firstPointPose = poseFactory.of(102.6, 128.2, 106);
     private final Pose secondPointPose = poseFactory.of(83.6, 126.5, 90);
     private final Pose gardenPose = poseFactory.of(129.8, 131.5, 78);
@@ -41,14 +46,17 @@ public class ScoringBlueVihaan extends OpMode {
     private ElapsedTime stateTimer;
 
     private Path path1;
+    private Path path1b;
     private Path path2;
     private Path pathToGarden;
     private Path pathGardenOffset;
     private Path pathToParking;
 
     private enum AutoState {
+        TO_FIRST_CONTROL_POINT,
         TO_POINT_1,
         TO_POINT_2,
+        ALIGNING_AT_POINT_2,
         STATIONARY_AT_POINT_2,
         TO_GARDEN,
         TO_GARDEN_OFFSET,
@@ -67,9 +75,11 @@ public class ScoringBlueVihaan extends OpMode {
         feeder = new Feeder(hardwareMap);
         stateTimer = new ElapsedTime();
 
-        // Pedro 3 straight paths with heading interpolated between each pair of poses.
-        path1 = line(startPose, firstPointPose)
-                .linear(startPose, firstPointPose);
+        // Pass through the supplied control waypoint with its 90-degree heading.
+        path1 = line(startPose, firstControlPose)
+                .linear(startPose, firstControlPose);
+        path1b = line(firstControlPose, firstPointPose)
+                .linear(firstControlPose, firstPointPose);
         path2 = line(firstPointPose, secondPointPose)
                 .linear(firstPointPose, secondPointPose);
         pathToGarden = line(secondPointPose, gardenPose)
@@ -85,6 +95,8 @@ public class ScoringBlueVihaan extends OpMode {
         telemetry.addLine("Pedropath1 ready");
         telemetry.addData("Start", "(%.2f, %.2f) | %.0f°",
                 startPose.x(), startPose.y(), Math.toDegrees(startPose.heading()));
+        telemetry.addData("Control point", "(%.2f, %.2f) | %.0f°",
+                firstControlPose.x(), firstControlPose.y(), Math.toDegrees(firstControlPose.heading()));
         telemetry.addData("Point 1", "(%.2f, %.2f) | %.0f°",
                 firstPointPose.x(), firstPointPose.y(), Math.toDegrees(firstPointPose.heading()));
         telemetry.addData("Point 2", "(%.2f, %.2f) | %.0f°",
@@ -101,7 +113,7 @@ public class ScoringBlueVihaan extends OpMode {
         intake.run();
         shooter.run(0.5);
         feeder.stop();
-        state = AutoState.TO_POINT_1;
+        state = AutoState.TO_FIRST_CONTROL_POINT;
         follower.follow(path1);
     }
 
@@ -110,6 +122,13 @@ public class ScoringBlueVihaan extends OpMode {
         follower.update();
 
         switch (state) {
+            case TO_FIRST_CONTROL_POINT:
+                if (!follower.isBusy()) {
+                    state = AutoState.TO_POINT_1;
+                    follower.follow(path1b);
+                }
+                break;
+
             case TO_POINT_1:
                 if (!follower.isBusy()) {
                     state = AutoState.TO_POINT_2;
@@ -119,11 +138,23 @@ public class ScoringBlueVihaan extends OpMode {
 
             case TO_POINT_2:
                 if (!follower.isBusy()) {
-                    // Freeze the drivetrain at point 2; intake, shooter, and feeder run.
-                    follower.stop();
-                    feeder.run();
+                    // Pedro's hold controller uses the deadwheel and IMU pose to
+                    // make final corrections and keep the robot on the exact target.
+                    follower.hold(secondPointPose);
                     stateTimer.reset();
-                    state = AutoState.STATIONARY_AT_POINT_2;
+                    state = AutoState.ALIGNING_AT_POINT_2;
+                }
+                break;
+
+            case ALIGNING_AT_POINT_2:
+                if (isAtPoint2WithinTolerance()) {
+                    if (stateTimer.seconds() >= POINT_2_ALIGNMENT_SETTLE_SECONDS) {
+                        feeder.run();
+                        stateTimer.reset();
+                        state = AutoState.STATIONARY_AT_POINT_2;
+                    }
+                } else {
+                    stateTimer.reset();
                 }
                 break;
 
@@ -176,6 +207,16 @@ public class ScoringBlueVihaan extends OpMode {
         telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()));
+        if (state == AutoState.ALIGNING_AT_POINT_2 || state == AutoState.STATIONARY_AT_POINT_2) {
+            Pose currentPose = follower.pose();
+            telemetry.addData("Point 2 error", "X %.2f | Y %.2f | H %.1f°",
+                    secondPointPose.x() - currentPose.x(),
+                    secondPointPose.y() - currentPose.y(),
+                    Math.toDegrees(normalizeRadians(secondPointPose.heading() - currentPose.heading())));
+        }
+        if (state == AutoState.ALIGNING_AT_POINT_2) {
+            telemetry.addData("Alignment settled", isAtPoint2WithinTolerance());
+        }
         if (state == AutoState.STATIONARY_AT_POINT_2) {
             telemetry.addData("Point 2 stationary; feeder on", "%.1f / %.1f s",
                     stateTimer.seconds(), STATIONARY_WAIT_SECONDS);
@@ -194,6 +235,21 @@ public class ScoringBlueVihaan extends OpMode {
         if (follower != null) {
             follower.stop();
         }
+    }
+
+    private boolean isAtPoint2WithinTolerance() {
+        Pose currentPose = follower.pose();
+        double positionError = Math.hypot(
+                secondPointPose.x() - currentPose.x(),
+                secondPointPose.y() - currentPose.y());
+        double headingErrorDegrees = Math.toDegrees(
+                Math.abs(normalizeRadians(secondPointPose.heading() - currentPose.heading())));
+        return positionError <= POINT_2_POSITION_TOLERANCE_INCHES
+                && headingErrorDegrees <= POINT_2_HEADING_TOLERANCE_DEGREES;
+    }
+
+    private double normalizeRadians(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
 
     @Override

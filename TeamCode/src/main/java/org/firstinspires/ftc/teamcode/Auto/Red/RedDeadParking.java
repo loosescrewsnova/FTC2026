@@ -15,16 +15,14 @@ import static com.pedropathing.api.Paths.line;
 public class RedDeadParking extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose startPose = poseFactory.of(10.8, 104.1, 109);
-    private final Pose parkingPose = poseFactory.of(21.17, 79.81, 109);
+    private final Pose startPose = poseFactory.of(8.7, 92.9, 90);
+    private final Pose parkingPose = poseFactory.of(9.43, 104.77, 90);
 
     private Follower follower;
     private Path pathToParking;
-    private Path pathBackToStart;
 
     private enum AutoState {
         DRIVING_TO_PARKING,
-        RETURNING_TO_START,
         COMPLETE
     }
 
@@ -36,8 +34,6 @@ public class RedDeadParking extends OpMode {
 
         pathToParking = line(startPose, parkingPose)
                 .linear(startPose, parkingPose);
-        pathBackToStart = line(parkingPose, startPose)
-                .linear(parkingPose, startPose);
 
         follower.setPose(startPose);
 
@@ -61,13 +57,6 @@ public class RedDeadParking extends OpMode {
 
         switch (state) {
             case DRIVING_TO_PARKING:
-                if (!follower.isBusy()) {
-                    state = AutoState.RETURNING_TO_START;
-                    follower.follow(pathBackToStart);
-                }
-                break;
-
-            case RETURNING_TO_START:
                 if (!follower.isBusy()) {
                     follower.stop();
                     state = AutoState.COMPLETE;
