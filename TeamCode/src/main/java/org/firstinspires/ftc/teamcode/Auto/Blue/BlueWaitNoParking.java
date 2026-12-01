@@ -24,8 +24,8 @@ public class BlueWaitNoParking extends OpMode {
     private static final double FEEDING_TIME_SECONDS = 9;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose startPose = poseFactory.of(132.4, 34.6, 270);
-    private final Pose shootingPose = poseFactory.of(81.46, 17, 270);
+    private final Pose startPose = poseFactory.of(133, 9, 270);
+    private final Pose shootingPose = poseFactory.of(83, 17, 270);
 
     private com.pedropathing.follower.Follower follower;
     private Intake intake;

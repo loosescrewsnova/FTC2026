@@ -24,7 +24,7 @@ public class RedWaitNoParking extends OpMode {
     private static final double FEEDING_TIME_SECONDS = 7.5;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose startPose = poseFactory.of(8.6, 107.1, 90);
+    private final Pose startPose = poseFactory.of(9, 134, 270);
     private final Pose shootingPose = poseFactory.of(57, 124.44, 90);
 
     private com.pedropathing.follower.Follower follower;

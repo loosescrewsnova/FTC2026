@@ -16,7 +16,7 @@ import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
 @Autonomous(name = "Scoring Blue", group = "Blues")
-public class ScoringBlue extends OpMode {
+public class ScoringBlueVihaan extends OpMode {
 
     private static final double STATIONARY_WAIT_SECONDS = 7.5;
     private static final double GARDEN_WAIT_SECONDS = 4.0;

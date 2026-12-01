@@ -15,8 +15,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
-@Autonomous(name = "ScoringRed", group = "Reds")
-public class ScoringRed extends OpMode {
+@Autonomous(name = "Red Scoring (Vihaan)", group = "Reds")
+public class ScoringRedVihaan extends OpMode {
 
     private static final double FEEDER_START_DELAY_SECONDS = 1.0;
     private static final double FEEDING_TIME_SECONDS = 7.5;
