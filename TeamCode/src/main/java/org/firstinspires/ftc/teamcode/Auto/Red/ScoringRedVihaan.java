@@ -33,7 +33,7 @@ public class ScoringRedVihaan extends OpMode {
     private final Pose shootingPose = poseFactory.of(56.91, 12.5, 270);
     private final Pose path3EndPose = poseFactory.of(9, 11, 265);
     private final Pose path4ControlPose = poseFactory.of(39.95, 50.17, 0);
-    private final Pose path4EndPose = poseFactory.of(12.87, 96.33, 0);
+    private final Pose path4EndPose = poseFactory.of(12.87, 100.33, 0);
 
     private com.pedropathing.follower.Follower follower;
     private Intake intake;

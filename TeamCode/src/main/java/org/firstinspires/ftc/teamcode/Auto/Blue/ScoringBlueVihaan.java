@@ -32,8 +32,8 @@ public class ScoringBlueVihaan extends OpMode {
     private final Pose firstControlPose = poseFactory.of(107.57, 83.07, 90);
     private final Pose firstPointPose = poseFactory.of(102.6, 128.2, 106);
     private final Pose secondPointPose = poseFactory.of(83.6, 126.5, 90);
-    private final Pose gardenPose = poseFactory.of(129.8, 131.5, 78);
-    private final Pose gardenOffsetPose = poseFactory.of(133, 132, 80);
+    private final Pose gardenPose = poseFactory.of(129.8, 135.5, 78);
+    private final Pose gardenOffsetPose = poseFactory.of(133, 136, 80);
     private final Pose parkingCurveControlPose = poseFactory.of(106.0, 82.0, 0);
     private final Pose parkingPose = poseFactory.of(128.3, 32.5, 0);
 
