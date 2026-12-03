@@ -19,8 +19,10 @@ import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
  * gamepad1 controls:
  *   Left stick    = drive / strafe
  *   Right stick X = turn
- *   Y (top)       = shooter (hold)
- *   X (left)      = feeder servo (hold)
+ *
+ * gamepad2 controls:
+ *   Y (top)       = shooter toggle; feeder starts after 1.5 seconds
+ *   X (left)      = unused (feeder follows the shooter)
  *   B (right)     = intake toggle (click on, click again off)
  *   A (bottom)    = pollen pusher (toggle)
  */
@@ -29,6 +31,7 @@ public class TwoPlayer extends LinearOpMode {
 
     // FTC assigns address 173 to the Control Hub's built-in Lynx module.
     private static final int CONTROL_HUB_ADDRESS = 173;
+    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
 
     @Override
     public void runOpMode() {
@@ -46,15 +49,37 @@ public class TwoPlayer extends LinearOpMode {
 
         waitForStart();
 
+        boolean shooterOn = false;
+        boolean previousShooterButton = false;
+        long shooterStartedAtNanos = 0L;
         double[] hubVoltages = new double[hubs.size()];
         long lastVoltageReadTime = 0;
 
         while (opModeIsActive()) {
 
             mecanum.drive(gamepad1);
-            shooter.shooter(gamepad2);
+
+            if (gamepad2.y && !previousShooterButton) {
+                shooterOn = !shooterOn;
+                if (shooterOn) {
+                    shooterStartedAtNanos = System.nanoTime();
+                }
+            }
+            previousShooterButton = gamepad2.y;
+
+            if (shooterOn) {
+                shooter.run();
+                if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
+                    feeder.run();
+                } else {
+                    feeder.stop();
+                }
+            } else {
+                shooter.stop();
+                feeder.stop();
+            }
+
             intake.intake(gamepad2);
-            feeder.feeder(gamepad2);
             pollenPusher.pollenPusher(gamepad2);
 
             telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());

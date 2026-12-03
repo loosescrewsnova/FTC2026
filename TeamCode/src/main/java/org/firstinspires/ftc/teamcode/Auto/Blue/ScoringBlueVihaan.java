@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 
-@Autonomous(name = "Scoring Blue", group = "Blues")
+@Autonomous(name = "Scoring Blue (Vihaan)", group = "Blues")
 public class ScoringBlueVihaan extends OpMode {
 
     private static final double STATIONARY_WAIT_SECONDS = 7.5;
@@ -28,11 +28,11 @@ public class ScoringBlueVihaan extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Coordinates and headings supplied for this route (heading values are degrees).
-    private final Pose startPose = poseFactory.of(133.4, 59.1, 90);
+    private final Pose startPose = poseFactory.of(133, 9, 90);
     private final Pose firstControlPose = poseFactory.of(107.57, 83.07, 90);
     private final Pose firstPointPose = poseFactory.of(102.6, 128.2, 106);
     private final Pose secondPointPose = poseFactory.of(83.6, 126.5, 90);
-    private final Pose gardenPose = poseFactory.of(129.8, 131.5, 78);
+    private final Pose gardenPose = poseFactory.of(129, 132, 78);
     private final Pose gardenOffsetPose = poseFactory.of(133, 132, 80);
     private final Pose parkingCurveControlPose = poseFactory.of(106.0, 82.0, 0);
     private final Pose parkingPose = poseFactory.of(128.3, 32.5, 0);

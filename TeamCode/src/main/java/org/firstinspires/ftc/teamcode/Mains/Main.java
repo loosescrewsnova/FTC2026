@@ -15,6 +15,8 @@ import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 @TeleOp(name = "Joystick Operations")
 public class Main extends OpMode {
 
+    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
+
     private MecanumDrive mecanumDrive;
     private Intake intake;
     private Feeder feeder;
@@ -23,6 +25,9 @@ public class Main extends OpMode {
     private PIDController turretPID;
 
     private Shooter shooter;
+    private boolean shooterOn;
+    private boolean previousShooterButton;
+    private long shooterStartedAtNanos;
 
 
     private double endGameStart;
@@ -62,10 +67,27 @@ public class Main extends OpMode {
     @Override
     public void loop() {
 
-        // Hold left trigger = intake, hold right trigger = feeder
+        // Hold left trigger = intake; feeder follows the shooter toggle.
         intake.intake(gamepad1);
-        feeder.feeder(gamepad1);
-        shooter.shooter(gamepad1);
+        if (gamepad1.y && !previousShooterButton) {
+            shooterOn = !shooterOn;
+            if (shooterOn) {
+                shooterStartedAtNanos = System.nanoTime();
+            }
+        }
+        previousShooterButton = gamepad1.y;
+
+        if (shooterOn) {
+            shooter.run();
+            if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
+                feeder.run();
+            } else {
+                feeder.stop();
+            }
+        } else {
+            shooter.stop();
+            feeder.stop();
+        }
 
 
         double y = -gamepad1.left_stick_y;

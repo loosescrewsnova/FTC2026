@@ -26,13 +26,15 @@ import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
  *                   Let go of L2 to stop.
  *
  * gamepad2 controls:
- *   Y             = shooter (hold)
- *   X             = feeder servo (hold)
+ *   Y             = shooter toggle; feeder starts after 1.5 seconds
+ *   X             = unused (feeder follows the shooter)
  *   B             = intake toggle (click on, click again off)
  *   A             = outtake toggle (click on, click again off)
  */
 @TeleOp(name = "pollenpushermain", group = "Mains")
 public class pollenpushermain extends OpMode {
+
+    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
 
 
     // IMPORTANT: set these to match how the Control Hub is mounted on the robot.
@@ -49,6 +51,9 @@ public class pollenpushermain extends OpMode {
     private PollenPusher pollenPusher;
     private pollenpusherbutton pusherButton;
     private IMU imu;
+    private boolean shooterOn;
+    private boolean previousShooterButton;
+    private long shooterStartedAtNanos;
 
 
     // Runs once when you press INIT.
@@ -101,9 +106,27 @@ public class pollenpushermain extends OpMode {
         }
 
 
-        shooter.shooter(gamepad2);
+        if (gamepad2.y && !previousShooterButton) {
+            shooterOn = !shooterOn;
+            if (shooterOn) {
+                shooterStartedAtNanos = System.nanoTime();
+            }
+        }
+        previousShooterButton = gamepad2.y;
+
+        if (shooterOn) {
+            shooter.run();
+            if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
+                feeder.run();
+            } else {
+                feeder.stop();
+            }
+        } else {
+            shooter.stop();
+            feeder.stop();
+        }
+
         intake.intake(gamepad2);
-        feeder.feeder(gamepad2);
         pollenPusher.pollenPusher(gamepad2);
 
 

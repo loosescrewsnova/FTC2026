@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 public class PIDControllerMain extends LinearOpMode {
 
     private static final double TURRET_MAX_POWER = 0.5;
+    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
 
     @Override
     public void runOpMode() {
@@ -35,6 +36,10 @@ public class PIDControllerMain extends LinearOpMode {
 
         waitForStart();
         limelightLocalizer.start();
+
+        boolean shooterOn = false;
+        boolean previousShooterButton = false;
+        long shooterStartedAtNanos = 0L;
 
         while (opModeIsActive()) {
 
@@ -60,9 +65,27 @@ public class PIDControllerMain extends LinearOpMode {
             }
 
             // Keep the OnePlayer mechanism controls and their button mappings.
-            shooter.shooter(gamepad1);
+            if (gamepad1.y && !previousShooterButton) {
+                shooterOn = !shooterOn;
+                if (shooterOn) {
+                    shooterStartedAtNanos = System.nanoTime();
+                }
+            }
+            previousShooterButton = gamepad1.y;
+
+            if (shooterOn) {
+                shooter.run();
+                if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
+                    feeder.run();
+                } else {
+                    feeder.stop();
+                }
+            } else {
+                shooter.stop();
+                feeder.stop();
+            }
+
             intake.intake(gamepad1);
-            feeder.feeder(gamepad1);
             pollenPusher.pollenPusher(gamepad1);
 
             telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());
