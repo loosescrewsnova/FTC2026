@@ -8,7 +8,7 @@ public class TeleOpFeeder {
 
     private static final double FEED_POWER = 1.0;
     private static final double STOP_POWER = 0.0;
-    private static final long START_DELAY_NANOS = 1_500_000_000L;
+    private static final long START_DELAY_NANOS = 0_500_000_000L;
 
     private final CRServo feederServo;
     private boolean delayStarted;
