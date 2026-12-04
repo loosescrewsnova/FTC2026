@@ -8,11 +8,11 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 
 
@@ -34,8 +34,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 @TeleOp(name = "pollenpushermain", group = "Mains")
 public class pollenpushermain extends OpMode {
 
-    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
-
 
     // IMPORTANT: set these to match how the Control Hub is mounted on the robot.
     private static final RevHubOrientationOnRobot.LogoFacingDirection LOGO_DIRECTION =
@@ -45,15 +43,12 @@ public class pollenpushermain extends OpMode {
 
 
     private NoOdometryMecanum mecanum;
-    private Shooter shooter;
+    private TeleOpShooter shooter;
     private Intake intake;
-    private Feeder feeder;
+    private TeleOpFeeder feeder;
     private PollenPusher pollenPusher;
     private pollenpusherbutton pusherButton;
     private IMU imu;
-    private boolean shooterOn;
-    private boolean previousShooterButton;
-    private long shooterStartedAtNanos;
 
 
     // Runs once when you press INIT.
@@ -62,9 +57,9 @@ public class pollenpushermain extends OpMode {
 
 
         mecanum = new NoOdometryMecanum(hardwareMap);
-        shooter = new Shooter(hardwareMap);
+        shooter = new TeleOpShooter(hardwareMap);
         intake = new Intake(hardwareMap);
-        feeder = new Feeder(hardwareMap);
+        feeder = new TeleOpFeeder(hardwareMap);
         pollenPusher = new PollenPusher(hardwareMap);
         pusherButton = new pollenpusherbutton(mecanum);
 
@@ -106,26 +101,8 @@ public class pollenpushermain extends OpMode {
         }
 
 
-        if (gamepad2.y && !previousShooterButton) {
-            shooterOn = !shooterOn;
-            if (shooterOn) {
-                shooterStartedAtNanos = System.nanoTime();
-            }
-        }
-        previousShooterButton = gamepad2.y;
-
-        if (shooterOn) {
-            shooter.run();
-            if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
-                feeder.run();
-            } else {
-                feeder.stop();
-            }
-        } else {
-            shooter.stop();
-            feeder.stop();
-        }
-
+        shooter.update(gamepad2);
+        feeder.update(shooter.isOn());
         intake.intake(gamepad2);
         pollenPusher.pollenPusher(gamepad2);
 
@@ -136,7 +113,7 @@ public class pollenpushermain extends OpMode {
         telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
         telemetry.addData("Intake power", Intake.getIntakePower());
         telemetry.addData("Outtake power", Intake.getOuttakePower());
-        telemetry.addData("Feeder power", Feeder.getFeedPower());
+        telemetry.addData("Feeder power", TeleOpFeeder.getFeedPower());
         telemetry.update();
     }
 

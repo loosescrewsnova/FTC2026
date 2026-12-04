@@ -3,28 +3,27 @@ package org.firstinspires.ftc.teamcode.Mains;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 
 @TeleOp(name = "OnePlayer PID Turret", group = "Mains")
 public class PIDControllerMain extends LinearOpMode {
 
     private static final double TURRET_MAX_POWER = 0.5;
-    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
 
     @Override
     public void runOpMode() {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
-        Shooter shooter = new Shooter(hardwareMap);
+        TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
         Intake intake = new Intake(hardwareMap);
-        Feeder feeder = new Feeder(hardwareMap);
+        TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
 
         IMUOrthogonalNew imu = new IMUOrthogonalNew(hardwareMap);
@@ -36,10 +35,6 @@ public class PIDControllerMain extends LinearOpMode {
 
         waitForStart();
         limelightLocalizer.start();
-
-        boolean shooterOn = false;
-        boolean previousShooterButton = false;
-        long shooterStartedAtNanos = 0L;
 
         while (opModeIsActive()) {
 
@@ -65,26 +60,8 @@ public class PIDControllerMain extends LinearOpMode {
             }
 
             // Keep the OnePlayer mechanism controls and their button mappings.
-            if (gamepad1.y && !previousShooterButton) {
-                shooterOn = !shooterOn;
-                if (shooterOn) {
-                    shooterStartedAtNanos = System.nanoTime();
-                }
-            }
-            previousShooterButton = gamepad1.y;
-
-            if (shooterOn) {
-                shooter.run();
-                if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
-                    feeder.run();
-                } else {
-                    feeder.stop();
-                }
-            } else {
-                shooter.stop();
-                feeder.stop();
-            }
-
+            shooter.update(gamepad1);
+            feeder.update(shooter.isOn());
             intake.intake(gamepad1);
             pollenPusher.pollenPusher(gamepad1);
 
@@ -92,7 +69,7 @@ public class PIDControllerMain extends LinearOpMode {
             telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
             telemetry.addData("Intake power", Intake.getIntakePower());
             telemetry.addData("Outtake power", Intake.getOuttakePower());
-            telemetry.addData("Feeder power", Feeder.getFeedPower());
+            telemetry.addData("Feeder power", TeleOpFeeder.getFeedPower());
             telemetry.addData("Vision / Turret", "%s / %s",
                     hasTarget ? "TAG" : "none", turretActive ? "ON" : "off");
             telemetry.update();

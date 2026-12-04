@@ -7,11 +7,11 @@ import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
 
 import java.util.List;
 
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 
 /**
  * TeleOp with no Limelight and no odometry.
@@ -31,7 +31,6 @@ public class TwoPlayer extends LinearOpMode {
 
     // FTC assigns address 173 to the Control Hub's built-in Lynx module.
     private static final int CONTROL_HUB_ADDRESS = 173;
-    private static final long FEEDER_START_DELAY_NANOS = 1_500_000_000L;
 
     @Override
     public void runOpMode() {
@@ -39,9 +38,9 @@ public class TwoPlayer extends LinearOpMode {
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
-        Shooter shooter = new Shooter(hardwareMap);
+        TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
         Intake intake = new Intake(hardwareMap);
-        Feeder feeder = new Feeder(hardwareMap);
+        TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
 
         telemetry.addLine("Initialized - press START");
@@ -49,36 +48,14 @@ public class TwoPlayer extends LinearOpMode {
 
         waitForStart();
 
-        boolean shooterOn = false;
-        boolean previousShooterButton = false;
-        long shooterStartedAtNanos = 0L;
         double[] hubVoltages = new double[hubs.size()];
         long lastVoltageReadTime = 0;
 
         while (opModeIsActive()) {
 
             mecanum.drive(gamepad1);
-
-            if (gamepad2.y && !previousShooterButton) {
-                shooterOn = !shooterOn;
-                if (shooterOn) {
-                    shooterStartedAtNanos = System.nanoTime();
-                }
-            }
-            previousShooterButton = gamepad2.y;
-
-            if (shooterOn) {
-                shooter.run();
-                if (System.nanoTime() - shooterStartedAtNanos >= FEEDER_START_DELAY_NANOS) {
-                    feeder.run();
-                } else {
-                    feeder.stop();
-                }
-            } else {
-                shooter.stop();
-                feeder.stop();
-            }
-
+            shooter.update(gamepad2);
+            feeder.update(shooter.isOn());
             intake.intake(gamepad2);
             pollenPusher.pollenPusher(gamepad2);
 
@@ -86,7 +63,7 @@ public class TwoPlayer extends LinearOpMode {
             telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
             telemetry.addData("Intake power", Intake.getIntakePower());
             telemetry.addData("Outtake power", Intake.getOuttakePower());
-            telemetry.addData("Feeder power", Feeder.getFeedPower());
+            telemetry.addData("Feeder power", TeleOpFeeder.getFeedPower());
 
             long currentTime = System.currentTimeMillis();
             if (currentTime - lastVoltageReadTime >= 500) {
