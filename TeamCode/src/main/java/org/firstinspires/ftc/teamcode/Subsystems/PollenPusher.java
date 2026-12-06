@@ -37,6 +37,22 @@ public class PollenPusher {
         }
     }
 
+    /** Extends the pusher for autonomous use. */
+    public void push() {
+        isPushing = true;
+        pollenPusherServo.setPosition(PUSH_POSITION);
+    }
+
+    /** Returns the pusher to rest for autonomous use. */
+    public void retract() {
+        isPushing = false;
+        pollenPusherServo.setPosition(REST_POSITION);
+    }
+
+    public boolean isPushing() {
+        return isPushing;
+    }
+
     public void stop() {
         isPushing = false;
         previousButtonPressed = false;

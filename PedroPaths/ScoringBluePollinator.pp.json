@@ -1,0 +1,470 @@
+{
+  "version": "2.0.0",
+  "timestamp": "2026-12-06T22:40:00.000Z",
+  "startPoint": {
+    "x": 83.6,
+    "y": 132.5,
+    "headingDeg": 90,
+    "locked": false,
+    "name": "Start"
+  },
+  "lines": [
+    {
+      "kind": "atomic",
+      "id": "path-1",
+      "name": "1 Straight to shooting spot (6 in)",
+      "endPoint": {
+        "x": 83.6,
+        "y": 126.5
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 90
+      },
+      "color": "#ffc516",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-2",
+      "name": "2 Curve to Blue FLOWER, turning on the way",
+      "endPoint": {
+        "x": 124.5,
+        "y": 94.75
+      },
+      "controlPoints": [
+        {
+          "x": 112,
+          "y": 94.75
+        }
+      ],
+      "heading": {
+        "type": "piecewise",
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 0.6,
+              "interpolationType": "linear",
+              "parameters": {
+                "startDeg": 90,
+                "endDeg": 0
+              }
+            },
+            {
+              "startProgress": 0.6,
+              "endProgress": 1,
+              "interpolationType": "constant",
+              "parameters": {
+                "degrees": 0
+              }
+            }
+          ]
+        }
+      },
+      "color": "#f97316",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-3",
+      "name": "3 Creep into FLOWER (hold)",
+      "endPoint": {
+        "x": 128.0,
+        "y": 94.75
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 0
+      },
+      "color": "#22c55e",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-7",
+      "name": "4 Back off from FLOWER",
+      "endPoint": {
+        "x": 122.5,
+        "y": 94.75
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 0
+      },
+      "color": "#84cc16",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-8",
+      "name": "5 Drive back in and intake pollen",
+      "endPoint": {
+        "x": 128.5,
+        "y": 94.75
+      },
+      "controlPoints": [],
+      "heading": {
+        "type": "constant",
+        "degrees": 0
+      },
+      "color": "#eab308",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-9",
+      "name": "6 Curve back to shooting spot",
+      "endPoint": {
+        "x": 83.6,
+        "y": 126.5
+      },
+      "controlPoints": [
+        {
+          "x": 112,
+          "y": 94.75
+        }
+      ],
+      "heading": {
+        "type": "piecewise",
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 0.7,
+              "interpolationType": "linear",
+              "parameters": {
+                "startDeg": 0,
+                "endDeg": 90
+              }
+            },
+            {
+              "startProgress": 0.7,
+              "endProgress": 1,
+              "interpolationType": "constant",
+              "parameters": {
+                "degrees": 90
+              }
+            }
+          ]
+        }
+      },
+      "color": "#3b82f6",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    },
+    {
+      "kind": "atomic",
+      "id": "path-10",
+      "name": "7 Curve to park",
+      "endPoint": {
+        "x": 128.3,
+        "y": 32.5
+      },
+      "controlPoints": [
+        {
+          "x": 118,
+          "y": 105
+        }
+      ],
+      "heading": {
+        "type": "piecewise",
+        "piecewiseHeading": {
+          "segments": [
+            {
+              "startProgress": 0,
+              "endProgress": 0.6,
+              "interpolationType": "linear",
+              "parameters": {
+                "startDeg": 90,
+                "endDeg": 0
+              }
+            },
+            {
+              "startProgress": 0.6,
+              "endProgress": 1,
+              "interpolationType": "constant",
+              "parameters": {
+                "degrees": 0
+              }
+            }
+          ]
+        }
+      },
+      "color": "#ef4444",
+      "locked": false,
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
+    }
+  ],
+  "shapes": [
+    {
+      "id": "biobuzz-red-hive",
+      "name": "Red HIVE",
+      "vertices": [
+        {
+          "x": 46,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 50
+        },
+        {
+          "x": 48.6,
+          "y": 91.4
+        },
+        {
+          "x": 46,
+          "y": 91.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-blue-hive",
+      "name": "Blue HIVE",
+      "vertices": [
+        {
+          "x": 96.5,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 91.4
+        },
+        {
+          "x": 93.9,
+          "y": 50.0
+        },
+        {
+          "x": 96.5,
+          "y": 50.0
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-top",
+      "name": "Scoring-Side FLOWER",
+      "vertices": [
+        {
+          "x": 43.4,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 141.5
+        },
+        {
+          "x": 50.1,
+          "y": 139.4
+        },
+        {
+          "x": 46.75,
+          "y": 137.7
+        },
+        {
+          "x": 43.4,
+          "y": 139.4
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    },
+    {
+      "id": "biobuzz-flower-right",
+      "name": "Blue Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 141.5,
+          "y": 98.1
+        },
+        {
+          "x": 139.4,
+          "y": 98.1
+        },
+        {
+          "x": 137.7,
+          "y": 94.75
+        },
+        {
+          "x": 139.4,
+          "y": 91.4
+        },
+        {
+          "x": 141.5,
+          "y": 91.4
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-bottom",
+      "name": "Audience-Side FLOWER",
+      "vertices": [
+        {
+          "x": 91.15,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 0
+        },
+        {
+          "x": 97.8,
+          "y": 2.1
+        },
+        {
+          "x": 94.5,
+          "y": 3.8
+        },
+        {
+          "x": 91.15,
+          "y": 2.1
+        }
+      ],
+      "color": "#2563eb",
+      "fillColor": "#60a5fa"
+    },
+    {
+      "id": "biobuzz-flower-left",
+      "name": "Red Alliance FLOWER",
+      "vertices": [
+        {
+          "x": 0,
+          "y": 50.35
+        },
+        {
+          "x": 2.1,
+          "y": 50.35
+        },
+        {
+          "x": 3.8,
+          "y": 47
+        },
+        {
+          "x": 2.1,
+          "y": 43.65
+        },
+        {
+          "x": 0,
+          "y": 43.65
+        }
+      ],
+      "color": "#dc2626",
+      "fillColor": "#ff6b6b"
+    }
+  ],
+  "sequence": [
+    {
+      "kind": "path",
+      "lineId": "path-1"
+    },
+    {
+      "kind": "wait",
+      "id": "wait-1",
+      "name": "Shoot pre-loads (7.5 s feed)",
+      "durationMs": 7500,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "path-2"
+    },
+    {
+      "kind": "path",
+      "lineId": "path-3"
+    },
+    {
+      "kind": "wait",
+      "id": "wait-3",
+      "name": "Extend pusher + pollenpusherbutton sweep (turns in place, not a path)",
+      "durationMs": 2400,
+      "locked": false
+    },
+    {
+      "kind": "wait",
+      "id": "wait-6",
+      "name": "Retract pollen pusher",
+      "durationMs": 300,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "path-7"
+    },
+    {
+      "kind": "path",
+      "lineId": "path-8"
+    },
+    {
+      "kind": "wait",
+      "id": "wait-8",
+      "name": "Intake dwell",
+      "durationMs": 750,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "path-9"
+    },
+    {
+      "kind": "wait",
+      "id": "wait-9",
+      "name": "Shoot flower pollen (1.0 s delay + 4 s feed)",
+      "durationMs": 5000,
+      "locked": false
+    },
+    {
+      "kind": "path",
+      "lineId": "path-10"
+    }
+  ],
+  "fieldPoints": [],
+  "robot": {
+    "forwardVelocity": 75,
+    "strafeVelocity": 65,
+    "aVelocity": 3.141592653589793,
+    "kFriction": 0.1,
+    "rLength": 18,
+    "rWidth": 18,
+    "drivetrainOffsetX": 0,
+    "drivetrainOffsetY": 0,
+    "safetyMargin": 1,
+    "maxAcceleration": 50,
+    "maxDeceleration": 50
+  },
+  "activePaths": []
+}
