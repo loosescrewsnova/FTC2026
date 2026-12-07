@@ -5,9 +5,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class Override {
+public class OverrideFunction {
 
-    private Override() {
+    private OverrideFunction() {
         // Utility class.
     }
 

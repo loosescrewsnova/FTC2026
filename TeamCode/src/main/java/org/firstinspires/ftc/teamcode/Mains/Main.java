@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrive;
-import org.firstinspires.ftc.teamcode.Subsystems.Override;
+import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
@@ -63,7 +63,7 @@ public class Main extends OpMode {
     @Override
     public void loop() {
 
-        if (Override.stopIfPressed(gamepad1, hardwareMap)) {
+        if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
             requestOpModeStop();
             return;
         }
