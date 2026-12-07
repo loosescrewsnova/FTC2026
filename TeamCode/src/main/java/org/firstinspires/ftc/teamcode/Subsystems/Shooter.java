@@ -16,7 +16,7 @@ public class Shooter {
     private boolean previousY = false;
 
     // Interpreted as a fraction of the configured motor's achievable max speed.
-    private static final double SHOOTER_SPEED_FRACTION = 0.6;
+    private static final double SHOOTER_SPEED_FRACTION = 0.7;
 
     public Shooter(HardwareMap hardwareMap) {
         shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
