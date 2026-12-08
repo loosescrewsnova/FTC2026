@@ -27,12 +27,10 @@ public class MecanumDrive {
     // ODOMETRY (two dead-wheel pods + IMU heading)
     // ----------------------------
 
-    // The odometry encoder cables use the Expansion Hub's second and third
-    // encoder channels. Port numbers in the SDK are zero-based, so these are
-    // channels 1 and 2. feederMotor is already configured on the second
-    // channel and gives us access to its hub's motor controller.
-    private static final int FORWARD_POD_PORT = 1;
-    private static final int STRAFE_POD_PORT = 2;
+    // The pods use Expansion Hub ports 2 and 3. feederMotor is configured on
+    // port 2 and gives us access to that hub's motor controller.
+    private static final int FORWARD_POD_PORT = 2;
+    private static final int STRAFE_POD_PORT = 3;
 
     private final DcMotorController podController;
 

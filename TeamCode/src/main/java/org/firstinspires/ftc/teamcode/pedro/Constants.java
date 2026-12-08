@@ -28,8 +28,8 @@ public class Constants {
     private static final double POD_INCHES_PER_TICK =
             Math.PI * POD_WHEEL_DIAMETER_INCHES / POD_TICKS_PER_REV;
 
-    private static final int FORWARD_POD_PORT = 1; // second socket, zero-based SDK index
-    private static final int STRAFE_POD_PORT = 2;  // third socket, zero-based SDK index
+    private static final int FORWARD_POD_PORT = 2; // Expansion Hub port 2
+    private static final int STRAFE_POD_PORT = 3;  // Expansion Hub port 3
     public static final String FORWARD_POD_MAP_NAME = "forwardPodRuntime";
     public static final String STRAFE_POD_MAP_NAME = "strafePodRuntime";
 
