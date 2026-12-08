@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
-import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
@@ -18,7 +17,7 @@ public class PIDControllerMain extends LinearOpMode {
 
     private static final double TURRET_MAX_POWER = 0.5;
 
-    @java.lang.Override
+    @Override
     public void runOpMode() {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
@@ -39,7 +38,7 @@ public class PIDControllerMain extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
+            if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
                 requestOpModeStop();
                 break;
             }

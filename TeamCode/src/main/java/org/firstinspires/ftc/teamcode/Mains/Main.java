@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrive;
-import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
@@ -34,7 +33,7 @@ public class Main extends OpMode {
     // drive command.
     private static final double TURRET_MAX_POWER = 0.5;
 
-    @java.lang.Override
+    @Override
     public void init() {
 
         mecanumDrive = new MecanumDrive(hardwareMap);
@@ -52,7 +51,7 @@ public class Main extends OpMode {
         telemetry.update();
     }
 
-    @java.lang.Override
+    @Override
     public void start() {
 
         limelightLocalizer.start();
@@ -60,10 +59,10 @@ public class Main extends OpMode {
         endGameStart = getRuntime() + 90;
     }
 
-    @java.lang.Override
+    @Override
     public void loop() {
 
-        if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
+        if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
             requestOpModeStop();
             return;
         }
@@ -179,7 +178,7 @@ public class Main extends OpMode {
         telemetry.update();
     }
 
-    @java.lang.Override
+    @Override
     public void stop() {
         if (shooter != null) {
             shooter.stop();

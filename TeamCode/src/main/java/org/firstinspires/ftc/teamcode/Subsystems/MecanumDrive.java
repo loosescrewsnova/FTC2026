@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DcMotorController;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -27,17 +27,12 @@ public class MecanumDrive {
     // ODOMETRY (two dead-wheel pods + IMU heading)
     // ----------------------------
 
-    // The pods are read through whatever motor port their encoder cable
-    // is plugged into. These are the hardware-config names of those ports.
-    // They must match the names used in Pedro's TwoWheelConfig.
-    // If a pod shares a port with a drive motor, use that drive motor's
-    // config name here (and note that reversing that motor in code also
-    // flips its encoder count - just flip the DIRECTION constant below).
-    private static final String FORWARD_POD_NAME = "forwardPod";
-    private static final String STRAFE_POD_NAME = "strafePod";
+    // The pods use Expansion Hub ports 2 and 3. feederMotor is configured on
+    // port 2 and gives us access to that hub's motor controller.
+    private static final int FORWARD_POD_PORT = 2;
+    private static final int STRAFE_POD_PORT = 3;
 
-    private final DcMotor forwardPod;
-    private final DcMotor strafePod;
+    private final DcMotorController podController;
 
     private int previousForwardTicks;
     private int previousStrafeTicks;
@@ -109,19 +104,20 @@ public class MecanumDrive {
         leftBackMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         rightBackMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        // Odometry pods.
-        forwardPod = hardwareMap.get(DcMotor.class, FORWARD_POD_NAME);
-        strafePod = hardwareMap.get(DcMotor.class, STRAFE_POD_NAME);
+        // Read the unconfigured pod encoder channels through the controller
+        // for the already-configured feeder motor on this Expansion Hub.
+        DcMotor feederMotor = hardwareMap.get(DcMotor.class, "feederMotor");
+        podController = feederMotor.getController();
 
-        forwardPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        strafePod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        podController.setMotorMode(FORWARD_POD_PORT, DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        podController.setMotorMode(STRAFE_POD_PORT, DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         // RUN_WITHOUT_ENCODER still allows encoder position reads.
-        forwardPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        strafePod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        podController.setMotorMode(FORWARD_POD_PORT, DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        podController.setMotorMode(STRAFE_POD_PORT, DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = podController.getMotorCurrentPosition(FORWARD_POD_PORT);
+        previousStrafeTicks = podController.getMotorCurrentPosition(STRAFE_POD_PORT);
     }
 
     /**
@@ -190,8 +186,8 @@ public class MecanumDrive {
             headingInitialized = true;
         }
 
-        int currentForwardTicks = forwardPod.getCurrentPosition();
-        int currentStrafeTicks = strafePod.getCurrentPosition();
+        int currentForwardTicks = podController.getMotorCurrentPosition(FORWARD_POD_PORT);
+        int currentStrafeTicks = podController.getMotorCurrentPosition(STRAFE_POD_PORT);
 
         int deltaForwardTicks = currentForwardTicks - previousForwardTicks;
         int deltaStrafeTicks = currentStrafeTicks - previousStrafeTicks;
@@ -317,8 +313,8 @@ public class MecanumDrive {
         // Re-latch to whatever heading the IMU reports next.
         headingInitialized = false;
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = podController.getMotorCurrentPosition(FORWARD_POD_PORT);
+        previousStrafeTicks = podController.getMotorCurrentPosition(STRAFE_POD_PORT);
     }
 
     public void setPose(double x, double y, double headingRadians) {
@@ -334,8 +330,8 @@ public class MecanumDrive {
         previousHeading = headingRadians;
         headingInitialized = true;
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = podController.getMotorCurrentPosition(FORWARD_POD_PORT);
+        previousStrafeTicks = podController.getMotorCurrentPosition(STRAFE_POD_PORT);
     }
 
     // ----------------------------
@@ -343,11 +339,11 @@ public class MecanumDrive {
     // ----------------------------
 
     public int getForwardPodTicks() {
-        return forwardPod.getCurrentPosition() * FORWARD_POD_DIRECTION;
+        return podController.getMotorCurrentPosition(FORWARD_POD_PORT) * FORWARD_POD_DIRECTION;
     }
 
     public int getStrafePodTicks() {
-        return strafePod.getCurrentPosition() * STRAFE_POD_DIRECTION;
+        return podController.getMotorCurrentPosition(STRAFE_POD_PORT) * STRAFE_POD_DIRECTION;
     }
 
     // ----------------------------

@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
-import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
@@ -24,7 +23,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 @TeleOp(name = "OnePlayer", group = "Mains")
 public class OnePlayer extends LinearOpMode {
 
-    @java.lang.Override
+    @Override
     public void runOpMode() {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
@@ -40,7 +39,7 @@ public class OnePlayer extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
+            if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
                 requestOpModeStop();
                 break;
             }

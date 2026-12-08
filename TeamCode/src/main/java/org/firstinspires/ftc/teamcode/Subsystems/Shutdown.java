@@ -5,9 +5,15 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+<<<<<<<< HEAD:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Subsystems/OverrideFunction.java
 public class OverrideFunction {
 
     private OverrideFunction() {
+========
+public class Shutdown {
+
+    private Shutdown() {
+>>>>>>>> 86245eee61e5baa8dc41201559302d14105b3ee6:TeamCode/src/main/java/org/firstinspires/ftc/teamcode/Subsystems/Shutdown.java
         // Utility class.
     }
 

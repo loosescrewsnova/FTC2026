@@ -9,7 +9,6 @@ import java.util.List;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
-import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
@@ -33,7 +32,7 @@ public class TwoPlayer extends LinearOpMode {
     // FTC assigns address 173 to the Control Hub's built-in Lynx module.
     private static final int CONTROL_HUB_ADDRESS = 173;
 
-    @java.lang.Override
+    @Override
     public void runOpMode() {
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
@@ -54,7 +53,7 @@ public class TwoPlayer extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
+            if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
                 requestOpModeStop();
                 break;
             }

@@ -10,10 +10,10 @@ import com.qualcomm.robotcore.hardware.IMU;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
-import org.firstinspires.ftc.teamcode.Subsystems.OverrideFunction;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 
 
 /**
@@ -22,14 +22,14 @@ import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
  * gamepad1 controls:
  *   Left stick    = drive / strafe
  *   Right stick X = turn
+ *   L2 (hold)     = pollen pusher sweep: back swings 45 left, then 90 right.
+ *                   Let go of L2 to stop.
  *
  * gamepad2 controls:
  *   Y             = shooter toggle; feeder starts after 1.5 seconds
  *   X             = unused (feeder follows the shooter)
  *   B             = intake toggle (click on, click again off)
  *   A             = outtake toggle (click on, click again off)
- *   L2            = pollen pusher toggle (click to lower so POLLEN drops into
- *                   the intake, click again to raise)
  */
 @TeleOp(name = "pollenpushermain", group = "Mains")
 public class pollenpushermain extends OpMode {
@@ -47,11 +47,12 @@ public class pollenpushermain extends OpMode {
     private Intake intake;
     private TeleOpFeeder feeder;
     private PollenPusher pollenPusher;
+    private pollenpusherbutton pusherButton;
     private IMU imu;
 
 
     // Runs once when you press INIT.
-    @java.lang.Override
+    @Override
     public void init() {
 
 
@@ -60,6 +61,7 @@ public class pollenpushermain extends OpMode {
         intake = new Intake(hardwareMap);
         feeder = new TeleOpFeeder(hardwareMap);
         pollenPusher = new PollenPusher(hardwareMap);
+        pusherButton = new pollenpusherbutton(mecanum);
 
 
         // Control Hub's built-in IMU. "imu" is the default name in the robot config.
@@ -75,17 +77,17 @@ public class pollenpushermain extends OpMode {
 
 
     // Runs once when you press START.
-    @java.lang.Override
+    @Override
     public void start() {
         imu.resetYaw();
     }
 
 
     // Runs over and over after START.
-    @java.lang.Override
+    @Override
     public void loop() {
 
-        if (OverrideFunction.stopIfPressed(gamepad1, hardwareMap)) {
+        if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
             requestOpModeStop();
             return;
         }
@@ -95,7 +97,13 @@ public class pollenpushermain extends OpMode {
         double heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
 
 
-        mecanum.drive(gamepad1);
+        // The sweep runs first. If it is active, it owns the wheels.
+        pusherButton.update(gamepad1.left_trigger, heading);
+
+
+        if (!pusherButton.isBusy()) {
+            mecanum.drive(gamepad1);
+        }
 
 
         shooter.update(gamepad2);
@@ -104,7 +112,7 @@ public class pollenpushermain extends OpMode {
         pollenPusher.pollenPusher(gamepad2);
 
 
-        telemetry.addData("Pollen pusher", pollenPusher.isPushing() ? "DOWN" : "UP");
+        telemetry.addData("Sweep state", pusherButton.getStateName());
         telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(heading));
         telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());
         telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
@@ -116,9 +124,10 @@ public class pollenpushermain extends OpMode {
 
 
     // Runs once when you press STOP.
-    @java.lang.Override
+    @Override
     public void stop() {
         mecanum.stop();
+        pusherButton.cancel();
         shooter.stop();
         intake.stop();
         feeder.stop();
