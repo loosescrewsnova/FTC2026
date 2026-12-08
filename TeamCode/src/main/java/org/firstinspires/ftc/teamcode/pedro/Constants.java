@@ -13,6 +13,8 @@ import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.revhub.localizers.TwoWheelConfig;
 import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -25,6 +27,11 @@ public class Constants {
     private static final double POD_WHEEL_DIAMETER_INCHES = 1.2598;
     private static final double POD_INCHES_PER_TICK =
             Math.PI * POD_WHEEL_DIAMETER_INCHES / POD_TICKS_PER_REV;
+
+    private static final int FORWARD_POD_PORT = 1; // second socket, zero-based SDK index
+    private static final int STRAFE_POD_PORT = 2;  // third socket, zero-based SDK index
+    public static final String FORWARD_POD_MAP_NAME = "forwardPodRuntime";
+    public static final String STRAFE_POD_MAP_NAME = "strafePodRuntime";
 
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("leftFrontMotor");
@@ -40,15 +47,33 @@ public class Constants {
 
     public static Follower create(HardwareMap h) {
         return new Follower(
-                new TwoWheelLocalizer(h, localizerConfig),
+                createLocalizer(h),
                 new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
     }
 
+    /** Creates runtime encoder handles for the two unconfigured pod channels. */
+    public static TwoWheelLocalizer createLocalizer(HardwareMap hardwareMap) {
+        installPodEncoderAliases(hardwareMap);
+        return new TwoWheelLocalizer(hardwareMap, localizerConfig);
+    }
+
+    /** Adds encoder-channel handles to HardwareMap without Robot Configuration entries. */
+    public static void installPodEncoderAliases(HardwareMap hardwareMap) {
+        DcMotorEx feederMotor = hardwareMap.get(DcMotorEx.class, "feederMotor");
+        if (hardwareMap.tryGet(DcMotorEx.class, FORWARD_POD_MAP_NAME) == null) {
+            hardwareMap.put(FORWARD_POD_MAP_NAME, feederMotor);
+        }
+        if (hardwareMap.tryGet(DcMotorEx.class, STRAFE_POD_MAP_NAME) == null) {
+            hardwareMap.put(STRAFE_POD_MAP_NAME,
+                    new DcMotorImplEx(feederMotor.getController(), STRAFE_POD_PORT));
+        }
+    }
+
     public static TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
-        c.xPodName.set("forwardPod");
-        c.yPodName.set("strafePod");
+        c.xPodName.set(FORWARD_POD_MAP_NAME);
+        c.yPodName.set(STRAFE_POD_MAP_NAME);
         c.imuName.set("imu");
         c.xPodOffset.set(4.618084400988725);
         c.yPodOffset.set(-0.14960021492894857);

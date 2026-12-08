@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /** Feeder control for TeleOp: runs 1.5 seconds after the shooter is toggled on. */
@@ -18,6 +19,7 @@ public class TeleOpFeeder {
     public TeleOpFeeder(HardwareMap hardwareMap) {
         feederMotor = hardwareMap.get(DcMotor.class, "feederMotor");
         feederMotor.setPower(STOP_POWER);
+        feederMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     /** Call once per TeleOp loop with the current shooter state. */
