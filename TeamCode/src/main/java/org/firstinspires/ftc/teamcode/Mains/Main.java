@@ -34,7 +34,7 @@ public class Main extends OpMode {
     // drive command.
     private static final double TURRET_MAX_POWER = 0.5;
 
-    @Override
+    @java.lang.Override
     public void init() {
 
         mecanumDrive = new MecanumDrive(hardwareMap);
@@ -52,7 +52,7 @@ public class Main extends OpMode {
         telemetry.update();
     }
 
-    @Override
+    @java.lang.Override
     public void start() {
 
         limelightLocalizer.start();
@@ -60,7 +60,7 @@ public class Main extends OpMode {
         endGameStart = getRuntime() + 90;
     }
 
-    @Override
+    @java.lang.Override
     public void loop() {
 
         if (Override.stopIfPressed(gamepad1, hardwareMap)) {
@@ -179,7 +179,7 @@ public class Main extends OpMode {
         telemetry.update();
     }
 
-    @Override
+    @java.lang.Override
     public void stop() {
         if (shooter != null) {
             shooter.stop();

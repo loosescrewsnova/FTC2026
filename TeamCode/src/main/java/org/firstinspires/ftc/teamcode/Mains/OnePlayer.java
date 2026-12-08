@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 @TeleOp(name = "OnePlayer", group = "Mains")
 public class OnePlayer extends LinearOpMode {
 
-    @Override
+    @java.lang.Override
     public void runOpMode() {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);

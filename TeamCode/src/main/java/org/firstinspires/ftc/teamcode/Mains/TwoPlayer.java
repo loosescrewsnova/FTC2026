@@ -33,7 +33,7 @@ public class TwoPlayer extends LinearOpMode {
     // FTC assigns address 173 to the Control Hub's built-in Lynx module.
     private static final int CONTROL_HUB_ADDRESS = 173;
 
-    @Override
+    @java.lang.Override
     public void runOpMode() {
 
         List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);
