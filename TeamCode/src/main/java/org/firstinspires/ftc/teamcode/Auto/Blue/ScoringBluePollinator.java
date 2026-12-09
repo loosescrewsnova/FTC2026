@@ -9,10 +9,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
-import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
-import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import static com.pedropathing.api.Paths.curve;
@@ -41,16 +39,14 @@ import static com.pedropathing.api.Paths.line;
  * Every curve below was checked against the HIVE and all four FLOWERS with an 18 x 18 in
  * robot. If you move a control point, re-check it in the Pedro Pathing Visualizer.
  *
- * Pollinate sequence:
- *   drive intake-first up to the FLOWER -> extend the pollen pusher (it sits over the
- *   intake and reaches a little past it) -> run the SAME sweep as the TeleOp L2 button
- *   (pollenpusherbutton: turn 45 deg one way, then 90 deg the other way) -> retract pusher
- *   -> back off a few inches (turning back to straight) and drive in again with the intake
- *   running to grab any POLLEN that rolled away.
- *   The sweep is NOT part of any path: pollenpusherbutton turns the robot itself.
+ * Pollinate sequence (downward pollen pusher):
+ *   drive intake-first up to the FLOWER and hold still -> lower the pollen pusher so the
+ *   POLLEN drops straight down into the running intake -> wait for the POLLEN to fall in
+ *   -> raise the pusher -> back off a few inches and drive in again with the intake
+ *   running to grab any POLLEN that missed. The robot does not turn at the FLOWER.
  *
- * TUNE ON THE REAL FIELD: flowerPose x, and the sweep angles in pollenpusherbutton
- * (see the corner warning below).
+ * TUNE ON THE REAL FIELD: flowerPose x (so the lowered pusher reaches the FLOWER's
+ * retrieval opening) and POLLEN_DROP_SECONDS.
  */
 @Autonomous(name = "Scoring Blue Pollinator", group = "Blues")
 public class ScoringBluePollinator extends OpMode {
@@ -62,10 +58,9 @@ public class ScoringBluePollinator extends OpMode {
     private static final double SECOND_FEEDER_DELAY_SECONDS = 1.0;
     private static final double FIRST_FEEDING_TIME_SECONDS = 7.5;   // same as ScoringBlueVihaan
     private static final double SECOND_FEEDING_TIME_SECONDS = 4.0;  // only flower POLLEN left
-    private static final double PUSHER_EXTEND_SECONDS = 0.4;        // servo travel time
-    private static final double PUSHER_RETRACT_SECONDS = 0.3;
-    // pollenpusherbutton gives up on each turn after 2 s on its own; this is a backup for the whole sweep.
-    private static final double SWEEP_TIMEOUT_SECONDS = 4.5;
+    private static final double PUSHER_LOWER_SECONDS = 0.4;         // servo travel time going down
+    private static final double POLLEN_DROP_SECONDS = 1.0;          // pusher stays down while POLLEN falls into the intake
+    private static final double PUSHER_RAISE_SECONDS = 0.3;         // servo travel time going up
     private static final double INTAKE_DWELL_SECONDS = 0.75;        // sit on the POLLEN so the intake grabs them
     private static final double MOVE_TIMEOUT_SECONDS = 1.5;         // safety for short hold() moves near the wall
     // If the clock is past this when we finish collecting, skip the second shot and just park.
@@ -75,21 +70,14 @@ public class ScoringBluePollinator extends OpMode {
     public static double ALIGNMENT_POSITION_TOLERANCE_INCHES = 0.75;
     public static double ALIGNMENT_HEADING_TOLERANCE_DEGREES = 2.0;
     public static double ALIGNMENT_SETTLE_SECONDS = 0.25;
-    // Looser window for the sweep turns, wall moves and parking, where we don't need to be exact.
+    // Looser window for the wall moves and parking, where we don't need to be exact.
     public static double LOOSE_POSITION_TOLERANCE_INCHES = 1.5;
     public static double LOOSE_HEADING_TOLERANCE_DEGREES = 5.0;
 
     // ---------------- pollinator setup ----------------
-    // Our pusher is on the FRONT: it extends out over the full width of the intake,
-    // so the robot drives in intake-first.
-    // The sweep itself (45 deg, then 90 deg) comes from pollenpusherbutton, the same code the
-    // TeleOp L2 button runs. Its angles are FIRST_SWEEP_DEGREES / SECOND_SWEEP_DEGREES there.
-    // CORNER WARNING: an 18 x 18 in robot's corners are ~12.7 in from its center. Turning
-    // 45 deg at flowerPose (13.5 in off the wall) swings a front corner to about 0.8 in
-    // from the wall, which is inside the FLOWER (it sticks out 3.8 in). Hitting the FLOWER
-    // to knock POLLEN loose is a G418 violation. Watch the first test closely: if a corner
-    // touches the FLOWER, lower the angles in pollenpusherbutton (about 20 deg clears it)
-    // or move flowerPose farther from the wall. Changing them there changes TeleOp too.
+    // Our pusher is on the FRONT, over the intake, so the robot drives in intake-first.
+    // It moves DOWN (PollenPusher.push()) to drop the POLLEN into the intake, then back
+    // UP (PollenPusher.retract()). Positions are in PollenPusher (PUSH_POSITION / REST_POSITION).
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -136,9 +124,6 @@ public class ScoringBluePollinator extends OpMode {
     private Shooter shooter;
     private Feeder feeder;
     private PollenPusher pollenPusher;
-    // Used only for the pollen-pusher sweep. Same motors and directions as Pedro's drivetrain.
-    private NoOdometryMecanum sweepDrive;
-    private pollenpusherbutton pusherSweep;
     private ElapsedTime stateTimer;
     private ElapsedTime autoTimer;
 
@@ -158,9 +143,9 @@ public class ScoringBluePollinator extends OpMode {
         FEEDING,
         TO_FLOWER,
         DRIVING_INTO_FLOWER,
-        EXTENDING_PUSHER,
-        SWEEPING,
-        RETRACTING_PUSHER,
+        LOWERING_PUSHER,
+        WAITING_FOR_POLLEN,
+        RAISING_PUSHER,
         BACKING_OFF_TO_COLLECT,
         COLLECTING,
         INTAKE_DWELL,
@@ -179,8 +164,6 @@ public class ScoringBluePollinator extends OpMode {
         shooter = new Shooter(hardwareMap);
         feeder = new Feeder(hardwareMap);
         pollenPusher = new PollenPusher(hardwareMap);
-        sweepDrive = new NoOdometryMecanum(hardwareMap);
-        pusherSweep = new pollenpusherbutton(sweepDrive);
         stateTimer = new ElapsedTime();
         autoTimer = new ElapsedTime();
 
@@ -225,13 +208,7 @@ public class ScoringBluePollinator extends OpMode {
 
     @Override
     public void loop() {
-        if (state == AutoState.SWEEPING) {
-            // pollenpusherbutton owns the wheels during the sweep. Only update the odometry
-            // here: follower.update() would zero the motors (Pedro is stopped) and fight it.
-            follower.localizer.update();
-        } else {
-            follower.update();
-        }
+        follower.update();
 
         switch (state) {
             // ---------- shoot the pre-loads ----------
@@ -288,39 +265,32 @@ public class ScoringBluePollinator extends OpMode {
             case DRIVING_INTO_FLOWER:
                 if (isWithin(flowerPose, ALIGNMENT_POSITION_TOLERANCE_INCHES, ALIGNMENT_HEADING_TOLERANCE_DEGREES)
                         || stateTimer.seconds() >= MOVE_TIMEOUT_SECONDS) {
+                    // The robot keeps holding flowerPose while the pusher works.
                     pollenPusher.push();
                     stateTimer.reset();
-                    state = AutoState.EXTENDING_PUSHER;
+                    state = AutoState.LOWERING_PUSHER;
                 }
                 break;
 
-            case EXTENDING_PUSHER:
-                if (stateTimer.seconds() >= PUSHER_EXTEND_SECONDS) {
-                    // Hand the wheels to pollenpusherbutton for the sweep.
-                    follower.stop();
-                    holdTarget = null;
+            case LOWERING_PUSHER:
+                if (stateTimer.seconds() >= PUSHER_LOWER_SECONDS) {
                     stateTimer.reset();
-                    state = AutoState.SWEEPING;
-                    // Same as pressing L2: starts the 45 / 90 deg sweep.
-                    pusherSweep.update(1.0, follower.pose().heading());
+                    state = AutoState.WAITING_FOR_POLLEN;
                 }
                 break;
 
-            case SWEEPING:
-                // Keep "holding L2" (1.0) so the sweep keeps going; it stops itself when done.
-                pusherSweep.update(1.0, follower.pose().heading());
-                if (!pusherSweep.isBusy() || stateTimer.seconds() >= SWEEP_TIMEOUT_SECONDS) {
-                    pusherSweep.cancel();   // makes sure the wheels are stopped
+            case WAITING_FOR_POLLEN:
+                // Pusher is down; the POLLEN drops into the intake, which has been running all auto.
+                if (stateTimer.seconds() >= POLLEN_DROP_SECONDS) {
                     pollenPusher.retract();
                     stateTimer.reset();
-                    state = AutoState.RETRACTING_PUSHER;
+                    state = AutoState.RAISING_PUSHER;
                 }
                 break;
 
-            case RETRACTING_PUSHER:
-                if (stateTimer.seconds() >= PUSHER_RETRACT_SECONDS) {
-                    // Back off from the FLOWER (this also turns the robot back to straight
-                    // after the sweep), then drive back in with the intake running.
+            case RAISING_PUSHER:
+                if (stateTimer.seconds() >= PUSHER_RAISE_SECONDS) {
+                    // Back off from the FLOWER, then drive back in with the intake running.
                     startHold(collectStartPose, AutoState.BACKING_OFF_TO_COLLECT);
                 }
                 break;
@@ -387,8 +357,7 @@ public class ScoringBluePollinator extends OpMode {
         telemetry.addData("Route state", state);
         telemetry.addData("Auto time", "%.1f s", autoTimer.seconds());
         telemetry.addData("Follower busy", follower.isBusy());
-        telemetry.addData("Pusher", pollenPusher.isPushing() ? "PUSHED" : "REST");
-        telemetry.addData("Sweep", pusherSweep.getStateName());
+        telemetry.addData("Pollen pusher", pollenPusher.isPushing() ? "DOWN" : "UP");
         Pose currentPose = follower.pose();
         telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
                 currentPose.x(), currentPose.y(), Math.toDegrees(currentPose.heading()));
@@ -427,9 +396,6 @@ public class ScoringBluePollinator extends OpMode {
         shooter.stop();
         feeder.stop();
         pollenPusher.stop();
-        if (pusherSweep != null) {
-            pusherSweep.cancel();
-        }
         if (follower != null) {
             follower.stop();
         }

@@ -28,8 +28,8 @@ public class Constants {
     private static final double POD_INCHES_PER_TICK =
             Math.PI * POD_WHEEL_DIAMETER_INCHES / POD_TICKS_PER_REV;
 
-    private static final int FORWARD_POD_PORT = 2; // Expansion Hub port 2
-    private static final int STRAFE_POD_PORT = 3;  // Expansion Hub port 3
+    private static final int STRAFE_POD_PORT = 3;
+
     public static final String FORWARD_POD_MAP_NAME = "forwardPodRuntime";
     public static final String STRAFE_POD_MAP_NAME = "strafePodRuntime";
 
@@ -53,22 +53,19 @@ public class Constants {
         );
     }
 
-    /** Creates runtime encoder handles for the two unconfigured pod channels. */
+    /** Creates the localizer using the configured forward pod and Control Hub strafe port 3. */
     public static TwoWheelLocalizer createLocalizer(HardwareMap hardwareMap) {
-        installPodEncoderAliases(hardwareMap);
+        installStrafePodRuntime(hardwareMap);
         return new TwoWheelLocalizer(hardwareMap, localizerConfig);
     }
 
-    /** Adds encoder-channel handles to HardwareMap without Robot Configuration entries. */
-    public static void installPodEncoderAliases(HardwareMap hardwareMap) {
-        DcMotorEx feederMotor = hardwareMap.get(DcMotorEx.class, "feederMotor");
-        if (hardwareMap.tryGet(DcMotorEx.class, FORWARD_POD_MAP_NAME) == null) {
-            hardwareMap.put(FORWARD_POD_MAP_NAME, feederMotor);
-        }
-        if (hardwareMap.tryGet(DcMotorEx.class, STRAFE_POD_MAP_NAME) == null) {
-            hardwareMap.put(STRAFE_POD_MAP_NAME,
-                    new DcMotorImplEx(feederMotor.getController(), STRAFE_POD_PORT));
-        }
+    /** Maps strafePodRuntime to Control Hub port 3 on the leftFrontMotor controller. */
+    public static void installStrafePodRuntime(HardwareMap hardwareMap) {
+        DcMotorEx leftFrontMotor = hardwareMap.get(DcMotorEx.class, "leftFrontMotor");
+        hardwareMap.put(
+                STRAFE_POD_MAP_NAME,
+                new DcMotorImplEx(leftFrontMotor.getController(), STRAFE_POD_PORT)
+        );
     }
 
     public static TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
