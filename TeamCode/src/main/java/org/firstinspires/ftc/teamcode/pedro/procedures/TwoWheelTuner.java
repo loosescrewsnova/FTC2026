@@ -192,7 +192,7 @@ class TwoWheelForwardResolution extends TuningOpMode<Double> {
                 0.0
         );
 
-        Constants.installPodEncoderAliases(hardwareMap);
+        Constants.installStrafePodRuntime(hardwareMap);
         TwoWheelLocalizer localizer = new TwoWheelLocalizer(hardwareMap, config);
         localizer.setPose(new Pose(0, 0));
         Pose position = null;
@@ -240,7 +240,7 @@ class TwoWheelStrafeResolution extends TuningOpMode<Double> {
                 0.0
         );
 
-        Constants.installPodEncoderAliases(hardwareMap);
+        Constants.installStrafePodRuntime(hardwareMap);
         TwoWheelLocalizer localizer = new TwoWheelLocalizer(hardwareMap, config);
         localizer.setPose(new Pose(0, 0));
         Pose position = null;
@@ -288,7 +288,7 @@ class TwoWheelForwardDirection extends TuningOpMode<Boolean> {
                 0.0
         );
 
-        Constants.installPodEncoderAliases(hardwareMap);
+        Constants.installStrafePodRuntime(hardwareMap);
         TwoWheelLocalizer localizer = new TwoWheelLocalizer(hardwareMap, config);
         localizer.setPose(new Pose(0, 0));
 
@@ -331,7 +331,7 @@ class TwoWheelStrafeDirection extends TuningOpMode<Boolean> {
                 0.0
         );
 
-        Constants.installPodEncoderAliases(hardwareMap);
+        Constants.installStrafePodRuntime(hardwareMap);
         TwoWheelLocalizer localizer = new TwoWheelLocalizer(hardwareMap, config);
         localizer.setPose(new Pose(0, 0));
 
@@ -385,7 +385,7 @@ class TwoWheelOffsets extends TuningOpMode<List<Double>> {
                 0.0
         );
 
-        Constants.installPodEncoderAliases(hardwareMap);
+        Constants.installStrafePodRuntime(hardwareMap);
         TwoWheelLocalizer localizer = new TwoWheelLocalizer(hardwareMap, config);
         localizer.setPose(Pose.zero());
         localizer.update();

@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -16,7 +14,6 @@ public class Feeder {
     public Feeder(HardwareMap hardwareMap) {
         feederMotor = hardwareMap.get(DcMotor.class, "feederMotor");
         feederMotor.setPower(STOP_POWER);
-        feederMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     public void feeder(Gamepad gamepad) {
