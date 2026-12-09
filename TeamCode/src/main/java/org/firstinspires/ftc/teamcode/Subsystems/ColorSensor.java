@@ -8,12 +8,12 @@ public class ColorSensor extends OpMode {
     TestBenchColorSensor bench = new TestBenchColorSensor();
     TestBenchColorSensor.DetectedColor detectedColor;
 
-    @Override
+    @java.lang.Override
     public void init() {
         bench.init(hardwareMap);
     }
 
-    @Override
+    @java.lang.Override
     public void loop() {
 
         detectedColor = bench.getDetectedColor(telemetry);
