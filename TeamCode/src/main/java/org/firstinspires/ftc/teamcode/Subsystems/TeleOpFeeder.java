@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /** Feeder control for TeleOp: runs 1.5 seconds after the shooter is toggled on. */
@@ -8,7 +9,7 @@ public class TeleOpFeeder {
 
     private static final double FEED_POWER = 1.0;
     private static final double STOP_POWER = 0.0;
-    private static final long START_DELAY_NANOS = 2_500_000_000L;
+    private static final long START_DELAY_NANOS = 3_000_000_000L;
 
     private final DcMotor feederMotor;
     private boolean delayStarted;

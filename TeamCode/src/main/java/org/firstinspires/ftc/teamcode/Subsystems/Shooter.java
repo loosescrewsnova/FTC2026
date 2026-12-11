@@ -16,13 +16,12 @@ public class Shooter {
     private boolean previousY = false;
 
     // Interpreted as a fraction of the configured motor's achievable max speed.
-    private static final double SHOOTER_SPEED_FRACTION = 0.6;
+    private static final double SHOOTER_SPEED_FRACTION = 0.5;
 
     public Shooter(HardwareMap hardwareMap) {
         shooterMotor = hardwareMap.get(DcMotorEx.class, "shooterMotor");
         maxTicksPerSecond = shooterMotor.getMotorType().getAchieveableMaxTicksPerSecond();
 
-        shooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         shooterMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         shooterMotor.setPower(0);
