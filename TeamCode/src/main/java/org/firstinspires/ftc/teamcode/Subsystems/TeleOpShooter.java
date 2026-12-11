@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 /** Shooter control for TeleOp: Y toggles a fixed encoder velocity on and off. */
 public class TeleOpShooter {
 
-    private static final double SHOOTER_SPEED_FRACTION = 0.495;
+    private static final double SHOOTER_SPEED_FRACTION = 0.5;
 
     private final DcMotorEx shooterMotor;
     private final double maxTicksPerSecond;
