@@ -3,14 +3,14 @@ package org.firstinspires.ftc.teamcode.Mains;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 
 @TeleOp(name = "OnePlayer PID Turret", group = "Mains")
 public class PIDControllerMain extends LinearOpMode {
@@ -21,9 +21,9 @@ public class PIDControllerMain extends LinearOpMode {
     public void runOpMode() {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
-        Shooter shooter = new Shooter(hardwareMap);
+        TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
         Intake intake = new Intake(hardwareMap);
-        Feeder feeder = new Feeder(hardwareMap);
+        TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
 
         IMUOrthogonalNew imu = new IMUOrthogonalNew(hardwareMap);
@@ -37,6 +37,11 @@ public class PIDControllerMain extends LinearOpMode {
         limelightLocalizer.start();
 
         while (opModeIsActive()) {
+
+            if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
+                requestOpModeStop();
+                break;
+            }
 
             limelightLocalizer.update(imu.getYawDegrees());
 
@@ -60,15 +65,16 @@ public class PIDControllerMain extends LinearOpMode {
             }
 
             // Keep the OnePlayer mechanism controls and their button mappings.
-            shooter.shooter(gamepad1);
+            shooter.update(gamepad1);
+            feeder.update(shooter.isOn());
             intake.intake(gamepad1);
-            feeder.feeder(gamepad1);
             pollenPusher.pollenPusher(gamepad1);
 
-            telemetry.addData("Shooter power", shooter.getShooterPower());
+            telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());
+            telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
             telemetry.addData("Intake power", Intake.getIntakePower());
             telemetry.addData("Outtake power", Intake.getOuttakePower());
-            telemetry.addData("Feeder power", Feeder.getFeedPower());
+            telemetry.addData("Feeder power", TeleOpFeeder.getFeedPower());
             telemetry.addData("Vision / Turret", "%s / %s",
                     hasTarget ? "TAG" : "none", turretActive ? "ON" : "off");
             telemetry.update();

@@ -13,6 +13,8 @@ import com.pedropathing.revhub.localizers.RevHubIMU;
 import com.pedropathing.revhub.localizers.TwoWheelConfig;
 import com.pedropathing.revhub.localizers.TwoWheelLocalizer;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorImplEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -26,6 +28,11 @@ public class Constants {
     private static final double POD_INCHES_PER_TICK =
             Math.PI * POD_WHEEL_DIAMETER_INCHES / POD_TICKS_PER_REV;
 
+    private static final int STRAFE_POD_PORT = 3;
+
+    public static final String FORWARD_POD_MAP_NAME = "forwardPodRuntime";
+    public static final String STRAFE_POD_MAP_NAME = "strafePodRuntime";
+
     public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("leftFrontMotor");
         c.frontRightName.set("rightFrontMotor");
@@ -35,20 +42,34 @@ public class Constants {
         c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.manualBrakeMode.set(true);
     });
 
     public static Follower create(HardwareMap h) {
         return new Follower(
-                new TwoWheelLocalizer(h, localizerConfig),
+                createLocalizer(h),
                 new Mecanum(h, drivetrainConfig),
                 new Foresight(foresightConfig)
         );
     }
 
+    /** Creates the localizer using the configured forward pod and Control Hub strafe port 3. */
+    public static TwoWheelLocalizer createLocalizer(HardwareMap hardwareMap) {
+        installStrafePodRuntime(hardwareMap);
+        return new TwoWheelLocalizer(hardwareMap, localizerConfig);
+    }
+
+    /** Maps strafePodRuntime to Control Hub port 3 on the leftFrontMotor controller. */
+    public static void installStrafePodRuntime(HardwareMap hardwareMap) {
+        DcMotorEx leftFrontMotor = hardwareMap.get(DcMotorEx.class, "leftFrontMotor");
+        hardwareMap.put(
+                STRAFE_POD_MAP_NAME,
+                new DcMotorImplEx(leftFrontMotor.getController(), STRAFE_POD_PORT)
+        );
+    }
+
     public static TwoWheelConfig localizerConfig = new TwoWheelConfig(c -> {
-        c.xPodName.set("forwardPod");
-        c.yPodName.set("strafePod");
+        c.xPodName.set(FORWARD_POD_MAP_NAME);
+        c.yPodName.set(STRAFE_POD_MAP_NAME);
         c.imuName.set("imu");
         c.xPodOffset.set(4.618084400988725);
         c.yPodOffset.set(-0.14960021492894857);

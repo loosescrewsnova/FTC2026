@@ -3,13 +3,13 @@ package org.firstinspires.ftc.teamcode.Mains;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.LimelightLocalizer;
 import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 
 
 @TeleOp(name = "Joystick Operations")
@@ -17,12 +17,12 @@ public class Main extends OpMode {
 
     private MecanumDrive mecanumDrive;
     private Intake intake;
-    private Feeder feeder;
+    private TeleOpFeeder feeder;
     private IMUOrthogonalNew imuOrthogonal;
     private LimelightLocalizer limelightLocalizer;
     private PIDController turretPID;
 
-    private Shooter shooter;
+    private TeleOpShooter shooter;
 
 
     private double endGameStart;
@@ -38,11 +38,11 @@ public class Main extends OpMode {
 
         mecanumDrive = new MecanumDrive(hardwareMap);
         intake = new Intake(hardwareMap);
-        feeder = new Feeder(hardwareMap);
+        feeder = new TeleOpFeeder(hardwareMap);
         imuOrthogonal = new IMUOrthogonalNew(hardwareMap);
         limelightLocalizer = new LimelightLocalizer(hardwareMap);
         turretPID = new PIDController();
-        shooter = new Shooter(hardwareMap);
+        shooter = new TeleOpShooter(hardwareMap);
 
 
         isEndGame = false;
@@ -62,10 +62,15 @@ public class Main extends OpMode {
     @Override
     public void loop() {
 
-        // Hold left trigger = intake, hold right trigger = feeder
+        if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
+            requestOpModeStop();
+            return;
+        }
+
+        // Hold left trigger = intake; Y toggles shooter and delayed feeder.
         intake.intake(gamepad1);
-        feeder.feeder(gamepad1);
-        shooter.shooter(gamepad1);
+        shooter.update(gamepad1);
+        feeder.update(shooter.isOn());
 
 
         double y = -gamepad1.left_stick_y;
@@ -171,5 +176,15 @@ public class Main extends OpMode {
         telemetry.addData("Endgame", isEndGame);
 
         telemetry.update();
+    }
+
+    @Override
+    public void stop() {
+        if (shooter != null) {
+            shooter.stop();
+        }
+        if (feeder != null) {
+            feeder.stop();
+        }
     }
 }

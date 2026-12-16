@@ -1,17 +1,19 @@
 package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class MecanumDrive {
 
     private static final double MAX_DRIVE_POWER = 1;
+    private static final double DRIVE_SLEW_RATE = 1.0 / 0.180;
+    private static final double MAX_SLEW_STEP_SECONDS = 0.05;
 
     private final DcMotor rightFrontMotor;
     private final DcMotor leftFrontMotor;
@@ -22,22 +24,14 @@ public class MecanumDrive {
     private double rightBackMotorSpeed;
     private double rightFrontMotorSpeed;
     private double leftFrontMotorSpeed;
+    private long lastDriveUpdateNanos;
 
     // ----------------------------
     // ODOMETRY (two dead-wheel pods + IMU heading)
     // ----------------------------
 
-    // The pods are read through whatever motor port their encoder cable
-    // is plugged into. These are the hardware-config names of those ports.
-    // They must match the names used in Pedro's TwoWheelConfig.
-    // If a pod shares a port with a drive motor, use that drive motor's
-    // config name here (and note that reversing that motor in code also
-    // flips its encoder count - just flip the DIRECTION constant below).
-    private static final String FORWARD_POD_NAME = "forwardPod";
-    private static final String STRAFE_POD_NAME = "strafePod";
-
-    private final DcMotor forwardPod;
-    private final DcMotor strafePod;
+    private final DcMotor forwardPodEncoder;
+    private final DcMotor strafePodEncoder;
 
     private int previousForwardTicks;
     private int previousStrafeTicks;
@@ -109,19 +103,19 @@ public class MecanumDrive {
         leftBackMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         rightBackMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        // Odometry pods.
-        forwardPod = hardwareMap.get(DcMotor.class, FORWARD_POD_NAME);
-        strafePod = hardwareMap.get(DcMotor.class, STRAFE_POD_NAME);
+        Constants.installStrafePodRuntime(hardwareMap);
+        forwardPodEncoder = hardwareMap.get(DcMotor.class, Constants.FORWARD_POD_MAP_NAME);
+        strafePodEncoder = hardwareMap.get(DcMotor.class, Constants.STRAFE_POD_MAP_NAME);
 
-        forwardPod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        strafePod.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        forwardPodEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        strafePodEncoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         // RUN_WITHOUT_ENCODER still allows encoder position reads.
-        forwardPod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        strafePod.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        forwardPodEncoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        strafePodEncoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = forwardPodEncoder.getCurrentPosition();
+        previousStrafeTicks = strafePodEncoder.getCurrentPosition();
     }
 
     /**
@@ -143,28 +137,62 @@ public class MecanumDrive {
      */
     public void mecanumDrive(double y, double x, double rx) {
 
-        leftFrontMotorSpeed = y + x + rx;
-        rightFrontMotorSpeed = y - x - rx;
-        leftBackMotorSpeed = y - x + rx;
-        rightBackMotorSpeed = y + x - rx;
+        double targetLeftFrontSpeed = y + x + rx;
+        double targetRightFrontSpeed = y - x - rx;
+        double targetLeftBackSpeed = y - x + rx;
+        double targetRightBackSpeed = y + x - rx;
 
         double maxPower = Math.max(
-                Math.max(Math.abs(leftFrontMotorSpeed), Math.abs(rightFrontMotorSpeed)),
-                Math.max(Math.abs(leftBackMotorSpeed), Math.abs(rightBackMotorSpeed))
+                Math.max(Math.abs(targetLeftFrontSpeed), Math.abs(targetRightFrontSpeed)),
+                Math.max(Math.abs(targetLeftBackSpeed), Math.abs(targetRightBackSpeed))
         );
 
         if (maxPower > MAX_DRIVE_POWER) {
             double scale = MAX_DRIVE_POWER / maxPower;
-            leftFrontMotorSpeed *= scale;
-            rightFrontMotorSpeed *= scale;
-            leftBackMotorSpeed *= scale;
-            rightBackMotorSpeed *= scale;
+            targetLeftFrontSpeed *= scale;
+            targetRightFrontSpeed *= scale;
+            targetLeftBackSpeed *= scale;
+            targetRightBackSpeed *= scale;
         }
+
+        long nowNanos = System.nanoTime();
+        double elapsedSeconds = lastDriveUpdateNanos == 0
+                ? 0.02
+                : (nowNanos - lastDriveUpdateNanos) / 1_000_000_000.0;
+        lastDriveUpdateNanos = nowNanos;
+        double maxPowerStep = DRIVE_SLEW_RATE
+                * Math.min(elapsedSeconds, MAX_SLEW_STEP_SECONDS);
+
+        leftFrontMotorSpeed = slew(leftFrontMotorSpeed, targetLeftFrontSpeed, maxPowerStep);
+        rightFrontMotorSpeed = slew(rightFrontMotorSpeed, targetRightFrontSpeed, maxPowerStep);
+        leftBackMotorSpeed = slew(leftBackMotorSpeed, targetLeftBackSpeed, maxPowerStep);
+        rightBackMotorSpeed = slew(rightBackMotorSpeed, targetRightBackSpeed, maxPowerStep);
 
         leftFrontMotor.setPower(leftFrontMotorSpeed);
         rightFrontMotor.setPower(rightFrontMotorSpeed);
         leftBackMotor.setPower(leftBackMotorSpeed);
         rightBackMotor.setPower(rightBackMotorSpeed);
+    }
+
+    private double slew(double current, double target, double maxStep) {
+        double difference = target - current;
+        if (Math.abs(difference) <= maxStep) {
+            return target;
+        }
+        return current + Math.copySign(maxStep, difference);
+    }
+
+    /** Stop immediately when the OpMode is ending or a safety stop is requested. */
+    public void stop() {
+        leftFrontMotorSpeed = 0.0;
+        rightFrontMotorSpeed = 0.0;
+        leftBackMotorSpeed = 0.0;
+        rightBackMotorSpeed = 0.0;
+        lastDriveUpdateNanos = 0;
+        leftFrontMotor.setPower(0.0);
+        rightFrontMotor.setPower(0.0);
+        leftBackMotor.setPower(0.0);
+        rightBackMotor.setPower(0.0);
     }
 
     // ----------------------------
@@ -190,8 +218,8 @@ public class MecanumDrive {
             headingInitialized = true;
         }
 
-        int currentForwardTicks = forwardPod.getCurrentPosition();
-        int currentStrafeTicks = strafePod.getCurrentPosition();
+        int currentForwardTicks = forwardPodEncoder.getCurrentPosition();
+        int currentStrafeTicks = strafePodEncoder.getCurrentPosition();
 
         int deltaForwardTicks = currentForwardTicks - previousForwardTicks;
         int deltaStrafeTicks = currentStrafeTicks - previousStrafeTicks;
@@ -317,8 +345,8 @@ public class MecanumDrive {
         // Re-latch to whatever heading the IMU reports next.
         headingInitialized = false;
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = forwardPodEncoder.getCurrentPosition();
+        previousStrafeTicks = strafePodEncoder.getCurrentPosition();
     }
 
     public void setPose(double x, double y, double headingRadians) {
@@ -334,8 +362,8 @@ public class MecanumDrive {
         previousHeading = headingRadians;
         headingInitialized = true;
 
-        previousForwardTicks = forwardPod.getCurrentPosition();
-        previousStrafeTicks = strafePod.getCurrentPosition();
+        previousForwardTicks = forwardPodEncoder.getCurrentPosition();
+        previousStrafeTicks = strafePodEncoder.getCurrentPosition();
     }
 
     // ----------------------------
@@ -343,11 +371,11 @@ public class MecanumDrive {
     // ----------------------------
 
     public int getForwardPodTicks() {
-        return forwardPod.getCurrentPosition() * FORWARD_POD_DIRECTION;
+        return forwardPodEncoder.getCurrentPosition() * FORWARD_POD_DIRECTION;
     }
 
     public int getStrafePodTicks() {
-        return strafePod.getCurrentPosition() * STRAFE_POD_DIRECTION;
+        return strafePodEncoder.getCurrentPosition() * STRAFE_POD_DIRECTION;
     }
 
     // ----------------------------

@@ -6,10 +6,21 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class NoOdometryMecanum {
 
+    // Motor power changes by at most this much per second. A rate limit gives
+    // the robot a controlled ramp when a stick is released or a command changes.
+    private static final double DRIVE_SLEW_RATE = 1.0 / 0.180;
+    private static final double MAX_SLEW_STEP_SECONDS = 0.05;
+
     private final DcMotor frontLeft;
     private final DcMotor frontRight;
     private final DcMotor backLeft;
     private final DcMotor backRight;
+
+    private double currentFrontLeftPower;
+    private double currentFrontRightPower;
+    private double currentBackLeftPower;
+    private double currentBackRightPower;
+    private long lastDriveUpdateNanos;
 
     public NoOdometryMecanum(HardwareMap hardwareMap) {
 
@@ -64,10 +75,34 @@ public class NoOdometryMecanum {
             backRightPower /= max;
         }
 
-        frontLeft.setPower(frontLeftPower);
-        frontRight.setPower(frontRightPower);
-        backLeft.setPower(backLeftPower);
-        backRight.setPower(backRightPower);
+        long nowNanos = System.nanoTime();
+        double elapsedSeconds = lastDriveUpdateNanos == 0
+                ? 0.02
+                : (nowNanos - lastDriveUpdateNanos) / 1_000_000_000.0;
+        lastDriveUpdateNanos = nowNanos;
+
+        // Cap elapsed time so a delayed loop cannot skip the ramp and make a
+        // large, sudden motor-power change on the next iteration.
+        double maxPowerStep = DRIVE_SLEW_RATE
+                * Math.min(elapsedSeconds, MAX_SLEW_STEP_SECONDS);
+
+        currentFrontLeftPower = slew(currentFrontLeftPower, frontLeftPower, maxPowerStep);
+        currentFrontRightPower = slew(currentFrontRightPower, frontRightPower, maxPowerStep);
+        currentBackLeftPower = slew(currentBackLeftPower, backLeftPower, maxPowerStep);
+        currentBackRightPower = slew(currentBackRightPower, backRightPower, maxPowerStep);
+
+        frontLeft.setPower(currentFrontLeftPower);
+        frontRight.setPower(currentFrontRightPower);
+        backLeft.setPower(currentBackLeftPower);
+        backRight.setPower(currentBackRightPower);
+    }
+
+    private double slew(double current, double target, double maxStep) {
+        double difference = target - current;
+        if (Math.abs(difference) <= maxStep) {
+            return target;
+        }
+        return current + Math.copySign(maxStep, difference);
     }
 
     public void stop() {
@@ -75,5 +110,10 @@ public class NoOdometryMecanum {
         frontRight.setPower(0);
         backLeft.setPower(0);
         backRight.setPower(0);
+        currentFrontLeftPower = 0;
+        currentFrontRightPower = 0;
+        currentBackLeftPower = 0;
+        currentBackRightPower = 0;
+        lastDriveUpdateNanos = 0;
     }
 }

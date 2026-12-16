@@ -8,11 +8,11 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.Subsystems.Feeder;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
-import org.firstinspires.ftc.teamcode.Subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
+import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
 import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 
 
@@ -26,8 +26,8 @@ import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
  *                   Let go of L2 to stop.
  *
  * gamepad2 controls:
- *   Y             = shooter (hold)
- *   X             = feeder servo (hold)
+ *   Y             = shooter toggle; feeder starts after 1.5 seconds
+ *   X             = unused (feeder follows the shooter)
  *   B             = intake toggle (click on, click again off)
  *   A             = outtake toggle (click on, click again off)
  */
@@ -43,9 +43,9 @@ public class pollenpushermain extends OpMode {
 
 
     private NoOdometryMecanum mecanum;
-    private Shooter shooter;
+    private TeleOpShooter shooter;
     private Intake intake;
-    private Feeder feeder;
+    private TeleOpFeeder feeder;
     private PollenPusher pollenPusher;
     private pollenpusherbutton pusherButton;
     private IMU imu;
@@ -57,9 +57,9 @@ public class pollenpushermain extends OpMode {
 
 
         mecanum = new NoOdometryMecanum(hardwareMap);
-        shooter = new Shooter(hardwareMap);
+        shooter = new TeleOpShooter(hardwareMap);
         intake = new Intake(hardwareMap);
-        feeder = new Feeder(hardwareMap);
+        feeder = new TeleOpFeeder(hardwareMap);
         pollenPusher = new PollenPusher(hardwareMap);
         pusherButton = new pollenpusherbutton(mecanum);
 
@@ -87,6 +87,11 @@ public class pollenpushermain extends OpMode {
     @Override
     public void loop() {
 
+        if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
+            requestOpModeStop();
+            return;
+        }
+
 
         // Yaw in radians, counterclockwise-positive.
         double heading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
@@ -101,18 +106,19 @@ public class pollenpushermain extends OpMode {
         }
 
 
-        shooter.shooter(gamepad2);
+        shooter.update(gamepad2);
+        feeder.update(shooter.isOn());
         intake.intake(gamepad2);
-        feeder.feeder(gamepad2);
         pollenPusher.pollenPusher(gamepad2);
 
 
         telemetry.addData("Sweep state", pusherButton.getStateName());
         telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(heading));
-        telemetry.addData("Shooter power", shooter.getShooterPower());
+        telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());
+        telemetry.addData("Shooter speed (ticks/s)", shooter.getMeasuredVelocityTicksPerSecond());
         telemetry.addData("Intake power", Intake.getIntakePower());
         telemetry.addData("Outtake power", Intake.getOuttakePower());
-        telemetry.addData("Feeder power", Feeder.getFeedPower());
+        telemetry.addData("Feeder power", TeleOpFeeder.getFeedPower());
         telemetry.update();
     }
 
