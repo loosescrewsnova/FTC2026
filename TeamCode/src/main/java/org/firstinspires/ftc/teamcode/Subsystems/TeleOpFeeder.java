@@ -9,7 +9,7 @@ public class TeleOpFeeder {
 
     private static final double FEED_POWER = 1.0;
     private static final double STOP_POWER = 0.0;
-    private static final long START_DELAY_NANOS = 3_000_000_000L;
+    private static final long START_DELAY_NANOS = 4_000_000_000L;
 
     private final DcMotor feederMotor;
     private boolean delayStarted;
@@ -37,6 +37,11 @@ public class TeleOpFeeder {
         } else {
             feederMotor.setPower(STOP_POWER);
         }
+    }
+
+    /** Direct feeder control for modes where feeding is not linked to shooter state. */
+    public void setFeeding(boolean feeding) {
+        feederMotor.setPower(feeding ? FEED_POWER : STOP_POWER);
     }
 
     public void stop() {

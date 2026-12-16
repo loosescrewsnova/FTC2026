@@ -18,8 +18,8 @@ public class PollenPusher {
 
     // Servo positions (0.0 to 1.0). Tune these on the robot so the
     // servo doesn't bind at either end of its travel.
-    private static final double PUSH_POSITION = 0.58;   // DOWN: POLLEN falls into the intake
-    private static final double REST_POSITION = 0;   // UP: out of the way (starting position)
+    private static final double PUSH_POSITION = 0;   // DOWN: POLLEN falls into the intake
+    private static final double REST_POSITION = 1;   // UP: out of the way (starting position)
 
     private boolean isPushing = false;
     private boolean previousButtonPressed = false;
