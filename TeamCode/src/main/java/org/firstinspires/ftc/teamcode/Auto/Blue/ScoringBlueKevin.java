@@ -25,8 +25,8 @@ public class ScoringBlueKevin extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Coordinates and headings are taken from the route screenshots and start instructions.
-    private final Pose startPose = poseFactory.of(133, 9, 90);
-    private final Pose shootingPose = poseFactory.of(85.05, 128, 90);
+    private final Pose startPose = poseFactory.of(82.5, 132.7, 90);
+    private final Pose shootingPose = poseFactory.of(82.2, 130.3, 90);
     private final Pose path1ControlPose = poseFactory.of(127.26, 100.05, 90);
     private final Pose path2EndPose = poseFactory.of(133, 128, 90);
     private final Pose path3EndPose = poseFactory.of(130, 131, 80);
@@ -77,12 +77,12 @@ public class ScoringBlueKevin extends OpMode {
         feeder.stop();
 
         telemetry.addLine("Four Path Blue ready");
-        telemetry.addData("Start", "(%.2f, %.2f) | %.0f°",
+        telemetry.addData("Start", "(%.2f, %.2f) | %.0f째",
                 startPose.x(), startPose.y(), Math.toDegrees(startPose.heading()));
-        telemetry.addData("Shooting pose", "(%.2f, %.2f) | %.0f°",
+        telemetry.addData("Shooting pose", "(%.2f, %.2f) | %.0f째",
                 shootingPose.x(), shootingPose.y(), Math.toDegrees(shootingPose.heading()));
         telemetry.addData("Path 2 end", "(%.2f, %.2f)", path2EndPose.x(), path2EndPose.y());
-        telemetry.addData("Path 3 end", "(%.2f, %.2f) | %.0f°",
+        telemetry.addData("Path 3 end", "(%.2f, %.2f) | %.0f째",
                 path3EndPose.x(), path3EndPose.y(), Math.toDegrees(path3EndPose.heading()));
         telemetry.addData("Path 4 end", "(%.2f, %.2f)", path4EndPose.x(), path4EndPose.y());
         telemetry.update();
@@ -158,7 +158,7 @@ public class ScoringBlueKevin extends OpMode {
 
         telemetry.addData("Route state", state);
         telemetry.addData("Follower busy", follower.isBusy());
-        telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
+        telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f째",
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()));
         if (state == AutoState.FEEDING_AT_SHOOTING_POSE) {

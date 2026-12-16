@@ -4,7 +4,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -182,14 +181,7 @@ public class RedWait extends OpMode {
             return false;
         }
 
-        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-            int tagId = tag.getFiducialId();
-            if (tagId == 30 || tagId == 31 || tagId == 32 || tagId == 33) {
-                return true;
-            }
-        }
-
-        return false;
+        return !result.getFiducialResults().isEmpty();
     }
 
     private void stopMechanisms() {

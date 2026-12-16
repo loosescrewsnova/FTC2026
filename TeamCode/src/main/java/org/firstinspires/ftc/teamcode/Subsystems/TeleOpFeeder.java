@@ -39,6 +39,11 @@ public class TeleOpFeeder {
         }
     }
 
+    /** Direct feeder control for modes where feeding is not linked to shooter state. */
+    public void setFeeding(boolean feeding) {
+        feederMotor.setPower(feeding ? FEED_POWER : STOP_POWER);
+    }
+
     public void stop() {
         delayStarted = false;
         feederMotor.setPower(STOP_POWER);

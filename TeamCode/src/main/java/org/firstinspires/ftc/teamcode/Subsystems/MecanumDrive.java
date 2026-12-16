@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 public class MecanumDrive {
 
     private static final double MAX_DRIVE_POWER = 1;
+    private static final double DRIVE_SLEW_RATE = 1.0 / 0.180;
+    private static final double MAX_SLEW_STEP_SECONDS = 0.05;
 
     private final DcMotor rightFrontMotor;
     private final DcMotor leftFrontMotor;
@@ -22,6 +24,7 @@ public class MecanumDrive {
     private double rightBackMotorSpeed;
     private double rightFrontMotorSpeed;
     private double leftFrontMotorSpeed;
+    private long lastDriveUpdateNanos;
 
     // ----------------------------
     // ODOMETRY (two dead-wheel pods + IMU heading)
@@ -134,28 +137,62 @@ public class MecanumDrive {
      */
     public void mecanumDrive(double y, double x, double rx) {
 
-        leftFrontMotorSpeed = y + x + rx;
-        rightFrontMotorSpeed = y - x - rx;
-        leftBackMotorSpeed = y - x + rx;
-        rightBackMotorSpeed = y + x - rx;
+        double targetLeftFrontSpeed = y + x + rx;
+        double targetRightFrontSpeed = y - x - rx;
+        double targetLeftBackSpeed = y - x + rx;
+        double targetRightBackSpeed = y + x - rx;
 
         double maxPower = Math.max(
-                Math.max(Math.abs(leftFrontMotorSpeed), Math.abs(rightFrontMotorSpeed)),
-                Math.max(Math.abs(leftBackMotorSpeed), Math.abs(rightBackMotorSpeed))
+                Math.max(Math.abs(targetLeftFrontSpeed), Math.abs(targetRightFrontSpeed)),
+                Math.max(Math.abs(targetLeftBackSpeed), Math.abs(targetRightBackSpeed))
         );
 
         if (maxPower > MAX_DRIVE_POWER) {
             double scale = MAX_DRIVE_POWER / maxPower;
-            leftFrontMotorSpeed *= scale;
-            rightFrontMotorSpeed *= scale;
-            leftBackMotorSpeed *= scale;
-            rightBackMotorSpeed *= scale;
+            targetLeftFrontSpeed *= scale;
+            targetRightFrontSpeed *= scale;
+            targetLeftBackSpeed *= scale;
+            targetRightBackSpeed *= scale;
         }
+
+        long nowNanos = System.nanoTime();
+        double elapsedSeconds = lastDriveUpdateNanos == 0
+                ? 0.02
+                : (nowNanos - lastDriveUpdateNanos) / 1_000_000_000.0;
+        lastDriveUpdateNanos = nowNanos;
+        double maxPowerStep = DRIVE_SLEW_RATE
+                * Math.min(elapsedSeconds, MAX_SLEW_STEP_SECONDS);
+
+        leftFrontMotorSpeed = slew(leftFrontMotorSpeed, targetLeftFrontSpeed, maxPowerStep);
+        rightFrontMotorSpeed = slew(rightFrontMotorSpeed, targetRightFrontSpeed, maxPowerStep);
+        leftBackMotorSpeed = slew(leftBackMotorSpeed, targetLeftBackSpeed, maxPowerStep);
+        rightBackMotorSpeed = slew(rightBackMotorSpeed, targetRightBackSpeed, maxPowerStep);
 
         leftFrontMotor.setPower(leftFrontMotorSpeed);
         rightFrontMotor.setPower(rightFrontMotorSpeed);
         leftBackMotor.setPower(leftBackMotorSpeed);
         rightBackMotor.setPower(rightBackMotorSpeed);
+    }
+
+    private double slew(double current, double target, double maxStep) {
+        double difference = target - current;
+        if (Math.abs(difference) <= maxStep) {
+            return target;
+        }
+        return current + Math.copySign(maxStep, difference);
+    }
+
+    /** Stop immediately when the OpMode is ending or a safety stop is requested. */
+    public void stop() {
+        leftFrontMotorSpeed = 0.0;
+        rightFrontMotorSpeed = 0.0;
+        leftBackMotorSpeed = 0.0;
+        rightBackMotorSpeed = 0.0;
+        lastDriveUpdateNanos = 0;
+        leftFrontMotor.setPower(0.0);
+        rightFrontMotor.setPower(0.0);
+        leftBackMotor.setPower(0.0);
+        rightBackMotor.setPower(0.0);
     }
 
     // ----------------------------

@@ -22,19 +22,18 @@ import static com.pedropathing.api.Paths.line;
 public class LimelightScoringRedVihaan extends OpMode {
 
     private static final int APRILTAG_PIPELINE = 8;
-    private static final double FEEDER_START_DELAY_SECONDS = 1.5;
-    private static final double FIRST_FEEDING_TIME_SECONDS = 7.5;
-    private static final double APRILTAG_CHECK_SECONDS = 2.0;
-    private static final double SECOND_FEEDING_TIME_SECONDS = 5.0;
+    private static final double INITIAL_INTAKE_SECONDS = 1.0;
+    private static final double FIRST_FEEDING_TIME_SECONDS = 8.0;
+    private static final double GARDEN_INTAKE_SECONDS = 4.0;
+    private static final double SECOND_FEEDING_TIME_SECONDS = 7.5;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose startPose = poseFactory.of(54.7, 8.0, 270);
-    private final Pose shootingPose = poseFactory.of(58.63, 14.5, 270);
-    private final Pose extraScoringPose = poseFactory.of(12, 10.08, 260);
-    private final Pose curveControlPose = poseFactory.of(15.3, 43.31, 0);
-    // No end heading was provided; keep the robot facing the same field direction as the control point.
-    private final Pose curveEndPose = poseFactory.of(9.31, 103.7, 0);
+    private final Pose startPose = poseFactory.of(58.66, 9.2, 270);
+    private final Pose shootingPose = poseFactory.of(58.66, 10.9, 270);
+    private final Pose gardenPose = poseFactory.of(10.4, 10.4, 265);
+    private final Pose curveControlPose = poseFactory.of(31.62, 65.37, 270);
+    private final Pose curveEndPose = poseFactory.of(58.66, 10.91, 270);
 
     private com.pedropathing.follower.Follower follower;
     private Intake intake;
@@ -44,16 +43,17 @@ public class LimelightScoringRedVihaan extends OpMode {
     private ElapsedTime stateTimer;
 
     private Path pathToShooting;
-    private Path pathToExtraScoring;
+    private Path pathToGarden;
     private Path pathBackToShooting;
     private Path pathToCurveEnd;
 
     private enum AutoState {
         TO_SHOOTING_POINT,
-        WAITING_TO_FEED,
+        INITIAL_INTAKE,
         FIRST_FEEDING_PERIOD,
         CHECKING_APRILTAG,
-        TO_EXTRA_SCORING_POINT,
+        TO_GARDEN,
+        INTAKING_AT_GARDEN,
         RETURNING_TO_SHOOTING_POINT,
         SECOND_FEEDING_PERIOD,
         TO_CURVE_END,
@@ -77,10 +77,10 @@ public class LimelightScoringRedVihaan extends OpMode {
 
         pathToShooting = line(startPose, shootingPose)
                 .linear(startPose, shootingPose);
-        pathToExtraScoring = line(shootingPose, extraScoringPose)
-                .linear(shootingPose, extraScoringPose);
-        pathBackToShooting = line(extraScoringPose, shootingPose)
-                .linear(extraScoringPose, shootingPose);
+        pathToGarden = line(shootingPose, gardenPose)
+                .linear(shootingPose, gardenPose);
+        pathBackToShooting = line(gardenPose, shootingPose)
+                .linear(gardenPose, shootingPose);
         pathToCurveEnd = curve(shootingPose, curveControlPose, curveEndPose)
                 .linear(shootingPose, curveEndPose);
 
@@ -92,8 +92,10 @@ public class LimelightScoringRedVihaan extends OpMode {
                 startPose.x(), startPose.y(), Math.toDegrees(startPose.heading()));
         telemetry.addData("Shooting point", "(%.2f, %.2f) | %.0f°",
                 shootingPose.x(), shootingPose.y(), Math.toDegrees(shootingPose.heading()));
-        telemetry.addData("Extra scoring point", "(%.2f, %.2f) | %.0f°",
-                extraScoringPose.x(), extraScoringPose.y(), Math.toDegrees(extraScoringPose.heading()));
+        telemetry.addData("Garden point", "(%.2f, %.2f) | %.0f°",
+                gardenPose.x(), gardenPose.y(), Math.toDegrees(gardenPose.heading()));
+        telemetry.addData("Curve control", "(%.2f, %.2f) | %.0f°",
+                curveControlPose.x(), curveControlPose.y(), Math.toDegrees(curveControlPose.heading()));
         telemetry.addData("Curve end", "(%.2f, %.2f) | %.0f°",
                 curveEndPose.x(), curveEndPose.y(), Math.toDegrees(curveEndPose.heading()));
         telemetry.update();
@@ -119,12 +121,12 @@ public class LimelightScoringRedVihaan extends OpMode {
             case TO_SHOOTING_POINT:
                 if (!follower.isBusy()) {
                     stateTimer.reset();
-                    state = AutoState.WAITING_TO_FEED;
+                    state = AutoState.INITIAL_INTAKE;
                 }
                 break;
 
-            case WAITING_TO_FEED:
-                if (stateTimer.seconds() >= FEEDER_START_DELAY_SECONDS) {
+            case INITIAL_INTAKE:
+                if (stateTimer.seconds() >= INITIAL_INTAKE_SECONDS) {
                     feeder.run();
                     stateTimer.reset();
                     state = AutoState.FIRST_FEEDING_PERIOD;
@@ -134,27 +136,34 @@ public class LimelightScoringRedVihaan extends OpMode {
             case FIRST_FEEDING_PERIOD:
                 if (stateTimer.seconds() >= FIRST_FEEDING_TIME_SECONDS) {
                     feeder.stop();
-                    stateTimer.reset();
                     state = AutoState.CHECKING_APRILTAG;
                 }
                 break;
 
             case CHECKING_APRILTAG:
-                if (stateTimer.seconds() >= APRILTAG_CHECK_SECONDS) {
-                    if (seesAprilTag) {
-                        selectedOption = "AprilTags tracked: extra scoring trip";
-                        state = AutoState.TO_EXTRA_SCORING_POINT;
-                        follower.follow(pathToExtraScoring);
-                    } else {
-                        selectedOption = "AprilTags not tracked: direct curve";
-                        state = AutoState.TO_CURVE_END;
-                        follower.follow(pathToCurveEnd);
-                    }
+                if (seesAprilTag) {
+                    selectedOption = "Red AprilTag detected: direct curve";
+                    state = AutoState.TO_CURVE_END;
+                    follower.follow(pathToCurveEnd);
+                } else {
+                    selectedOption = "No red AprilTag: garden, return, then curve";
+                    shooter.stop();
+                    feeder.stop();
+                    intake.run();
+                    state = AutoState.TO_GARDEN;
+                    follower.follow(pathToGarden);
                 }
                 break;
 
-            case TO_EXTRA_SCORING_POINT:
+            case TO_GARDEN:
                 if (!follower.isBusy()) {
+                    stateTimer.reset();
+                    state = AutoState.INTAKING_AT_GARDEN;
+                }
+                break;
+
+            case INTAKING_AT_GARDEN:
+                if (stateTimer.seconds() >= GARDEN_INTAKE_SECONDS) {
                     state = AutoState.RETURNING_TO_SHOOTING_POINT;
                     follower.follow(pathBackToShooting);
                 }
@@ -162,6 +171,7 @@ public class LimelightScoringRedVihaan extends OpMode {
 
             case RETURNING_TO_SHOOTING_POINT:
                 if (!follower.isBusy()) {
+                    shooter.run(0.5);
                     feeder.run();
                     stateTimer.reset();
                     state = AutoState.SECOND_FEEDING_PERIOD;
@@ -196,18 +206,18 @@ public class LimelightScoringRedVihaan extends OpMode {
         telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
                 follower.pose().x(), follower.pose().y(),
                 Math.toDegrees(follower.pose().heading()));
-        if (state == AutoState.WAITING_TO_FEED) {
-            telemetry.addData("Feeder starts in", "%.1f s",
-                    Math.max(0.0, FEEDER_START_DELAY_SECONDS - stateTimer.seconds()));
+        if (state == AutoState.INITIAL_INTAKE) {
+            telemetry.addData("Initial intake", "%.1f / %.1f s",
+                    stateTimer.seconds(), INITIAL_INTAKE_SECONDS);
         } else if (state == AutoState.FIRST_FEEDING_PERIOD) {
             telemetry.addData("First feeding period", "%.1f / %.1f s",
                     stateTimer.seconds(), FIRST_FEEDING_TIME_SECONDS);
-        } else if (state == AutoState.CHECKING_APRILTAG) {
-            telemetry.addData("AprilTag check", "%.1f / %.1f s",
-                    stateTimer.seconds(), APRILTAG_CHECK_SECONDS);
         } else if (state == AutoState.SECOND_FEEDING_PERIOD) {
             telemetry.addData("Second feeding period", "%.1f / %.1f s",
                     stateTimer.seconds(), SECOND_FEEDING_TIME_SECONDS);
+        } else if (state == AutoState.INTAKING_AT_GARDEN) {
+            telemetry.addData("Garden intake", "%.1f / %.1f s",
+                    stateTimer.seconds(), GARDEN_INTAKE_SECONDS);
         }
         telemetry.update();
     }

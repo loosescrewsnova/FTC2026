@@ -4,7 +4,6 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -85,7 +84,7 @@ public class RedWaitNoParking extends OpMode {
     public void loop() {
         follower.update();
 
-        boolean seesAprilTag = seesAllowedAprilTag();
+        boolean seesAprilTag = seesAprilTag();
 
         switch (state) {
             case DRIVING_TO_SHOOTING_POSE:
@@ -118,7 +117,7 @@ public class RedWaitNoParking extends OpMode {
         }
 
         telemetry.addData("Route state", state);
-        telemetry.addData("Allowed AprilTag visible", seesAprilTag);
+        telemetry.addData("AprilTag visible", seesAprilTag);
         telemetry.addData("Follower busy", follower.isBusy());
         telemetry.addData("Pose", "X %.2f | Y %.2f | H %.1f°",
                 follower.pose().x(), follower.pose().y(),
@@ -130,20 +129,13 @@ public class RedWaitNoParking extends OpMode {
         telemetry.update();
     }
 
-    private boolean seesAllowedAprilTag() {
+    private boolean seesAprilTag() {
         LLResult result = limelight.getLatestResult();
         if (result == null || !result.isValid()) {
             return false;
         }
 
-        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-            int tagId = tag.getFiducialId();
-            if (tagId == 30 || tagId == 31 || tagId == 32 || tagId == 33) {
-                return true;
-            }
-        }
-
-        return false;
+        return !result.getFiducialResults().isEmpty();
     }
 
     private void stopMechanisms() {

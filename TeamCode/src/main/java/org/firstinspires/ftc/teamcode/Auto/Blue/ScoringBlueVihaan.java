@@ -28,10 +28,10 @@ public class ScoringBlueVihaan extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // Coordinates and headings supplied for this route (heading values are degrees).
-    private final Pose startPose = poseFactory.of(133, 9, 90);
+    private final Pose startPose = poseFactory.of(82.5, 132.7, 90);
     private final Pose firstControlPose = poseFactory.of(107.57, 83.07, 90);
     private final Pose firstPointPose = poseFactory.of(102.6, 128.2, 106);
-    private final Pose secondPointPose = poseFactory.of(83.6, 126.5, 90);
+    private final Pose secondPointPose = poseFactory.of(82.2, 130.3, 90);
     private final Pose gardenPose = poseFactory.of(129, 132, 78);
     private final Pose gardenOffsetPose = poseFactory.of(133, 132, 80);
     private final Pose parkingCurveControlPose = poseFactory.of(106.0, 82.0, 0);
