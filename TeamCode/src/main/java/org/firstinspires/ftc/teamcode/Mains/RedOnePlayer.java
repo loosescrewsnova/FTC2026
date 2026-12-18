@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Mains;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Subsystems.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.IMUOrthogonalNew;
@@ -18,7 +17,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.limelightAutoalign;
 public class RedOnePlayer extends LinearOpMode {
 
     private static final double AUTO_ALIGN_TRIGGER_THRESHOLD = 0.5;
-    private static final double FEED_DELAY_AFTER_ALIGNMENT_SECONDS = 1.0;
 
     @Override
     public void runOpMode() {
@@ -45,7 +43,6 @@ public class RedOnePlayer extends LinearOpMode {
         boolean feedRequested = false;
         boolean previousX = false;
         boolean feedAlignmentLatched = false;
-        ElapsedTime feedDelayTimer = new ElapsedTime();
 
         while (opModeIsActive()) {
             if (org.firstinspires.ftc.teamcode.Subsystems.Shutdown.stopIfPressed(gamepad1, hardwareMap)) {
@@ -71,15 +68,11 @@ public class RedOnePlayer extends LinearOpMode {
 
             if (!feedRequested) {
                 feedAlignmentLatched = false;
-                feedDelayTimer.reset();
             } else if (!feedAlignmentLatched && redAutoalign.ready) {
                 feedAlignmentLatched = true;
-                feedDelayTimer.reset();
             }
 
-            boolean feedDelayComplete = feedAlignmentLatched
-                    && feedDelayTimer.seconds() >= FEED_DELAY_AFTER_ALIGNMENT_SECONDS;
-            boolean feederRunning = feedRequested && feedDelayComplete;
+            boolean feederRunning = feedRequested && feedAlignmentLatched;
             feeder.setFeeding(feederRunning);
             intake.intake(gamepad1);
             pollenPusher.pollenPusher(gamepad1);
@@ -92,11 +85,7 @@ public class RedOnePlayer extends LinearOpMode {
             telemetry.addData("Feed requested / running", "%s / %s", feedRequested, feederRunning);
             telemetry.addData("Feed status", !feedRequested ? "OFF"
                     : !feedAlignmentLatched ? (redAutoalign.tagVisible ? "Aligning" : "Waiting for tag")
-                    : !feedDelayComplete ? "1-second post-alignment delay" : "RUNNING");
-            telemetry.addData("Feed delay remaining", "%.1f s",
-                    feedAlignmentLatched
-                            ? Math.max(0.0, FEED_DELAY_AFTER_ALIGNMENT_SECONDS - feedDelayTimer.seconds())
-                            : FEED_DELAY_AFTER_ALIGNMENT_SECONDS);
+                    : "RUNNING");
             telemetry.addData("Robot yaw rate", "%.1f deg/s", yawRateDegreesPerSecond);
             telemetry.addData("Tag tx", "%.1f deg", redAutoalign.tx);
             telemetry.addData("Shooter target (ticks/s)", shooter.getTargetVelocityTicksPerSecond());

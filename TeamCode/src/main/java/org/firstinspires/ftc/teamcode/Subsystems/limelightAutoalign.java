@@ -12,10 +12,10 @@ public class limelightAutoalign {
     private static final int APRILTAG_PIPELINE = 8;
 
     public static double kP_TURN = 0.015;
-    public static double TURN_TOLERANCE = 1.0; // degrees
+    public static double TURN_TOLERANCE = 5.0; // degrees
     public static double MAX_POWER = 0.4;
     public static double MIN_POWER = 0.08;
-    public static double READY_TIME = 0.2; // seconds
+    public static double READY_TIME = 0.1; // seconds
     public static double MAX_READY_YAW_RATE_DEGREES_PER_SECOND = 5.0;
     public static double MAX_STALENESS_MS = 100;
 
@@ -23,6 +23,7 @@ public class limelightAutoalign {
     private final int[] allowedTagIds;
     private final ElapsedTime steadyTimer = new ElapsedTime();
     private boolean settling;
+    private int preferredTagId = -1;
 
     // Output for the drivetrain. The aligner only commands rotation.
     public double turn;
@@ -59,15 +60,26 @@ public class limelightAutoalign {
         }
 
         LLResultTypes.FiducialResult best = null;
+        LLResultTypes.FiducialResult preferred = null;
         for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
             if (!isAllowedTag(tag.getFiducialId())) {
                 continue;
             }
             allianceTagSeen = true;
+            if (tag.getFiducialId() == preferredTagId) {
+                preferred = tag;
+            }
             if (best == null
                     || Math.abs(tag.getTargetXDegrees()) < Math.abs(best.getTargetXDegrees())) {
                 best = tag;
             }
+        }
+
+        // Keep following the same middle tag while it is visible, using its newest
+        // position from this Limelight result. Fall back to the closest allowed tag
+        // if the preferred one leaves view.
+        if (preferred != null) {
+            best = preferred;
         }
 
         if (best == null) {
@@ -77,6 +89,7 @@ public class limelightAutoalign {
 
         tagVisible = true;
         lockedTagId = best.getFiducialId();
+        preferredTagId = lockedTagId;
         tx = best.getTargetXDegrees();
 
         if (Math.abs(tx) > TURN_TOLERANCE) {
@@ -102,6 +115,7 @@ public class limelightAutoalign {
     public void reset() {
         loseTarget();
         allianceTagSeen = false;
+        preferredTagId = -1;
     }
 
     private void loseTarget() {
