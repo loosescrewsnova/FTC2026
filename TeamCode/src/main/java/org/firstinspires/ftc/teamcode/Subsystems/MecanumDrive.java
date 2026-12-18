@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 public class MecanumDrive {
 
-    private static final double MAX_DRIVE_POWER = 1;
+    private static final double MAX_DRIVE_POWER = 0.9;
     private static final double DRIVE_SLEW_RATE = 1.0 / 0.180;
     private static final double MAX_SLEW_STEP_SECONDS = 0.05;
 
@@ -182,7 +182,9 @@ public class MecanumDrive {
         return current + Math.copySign(maxStep, difference);
     }
 
-    /** Stop immediately when the OpMode is ending or a safety stop is requested. */
+    /**
+     * Stop immediately when the OpMode is ending or a safety stop is requested.
+     */
     public void stop() {
         leftFrontMotorSpeed = 0.0;
         rightFrontMotorSpeed = 0.0;
