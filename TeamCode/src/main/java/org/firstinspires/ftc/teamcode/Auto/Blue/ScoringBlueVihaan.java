@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Auto.Blue;
+/** package org.firstinspires.ftc.teamcode.Auto.Blue;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
@@ -256,4 +256,4 @@ public class ScoringBlueVihaan extends OpMode {
     public void stop() {
         stopMechanisms();
     }
-}
+}**/

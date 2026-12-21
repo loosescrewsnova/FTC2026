@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Auto.Blue;
+/**package org.firstinspires.ftc.teamcode.Auto.Blue;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
@@ -184,4 +184,4 @@ public class ScoringBlueKevin extends OpMode {
     public void stop() {
         stopMechanisms();
     }
-}
+} **/

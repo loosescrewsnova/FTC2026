@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.shooterOveride;
 import org.firstinspires.ftc.teamcode.Subsystems.limelightAutoalign;
 
 /** One-player controls with blue hive auto-alignment while the right trigger is held. */
@@ -22,6 +23,7 @@ public class BlueOnePlayer extends LinearOpMode {
     public void runOpMode() {
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
         TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
+        shooterOveride shooterOverride = new shooterOveride(shooter);
         Intake intake = new Intake(hardwareMap);
         TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
@@ -33,13 +35,15 @@ public class BlueOnePlayer extends LinearOpMode {
 
         telemetry.addLine("BlueOnePlayer initialized - press START");
         telemetry.addLine("Shooter runs at fixed speed. X toggles feed after alignment.");
-        telemetry.addLine("Right trigger aligns without feeding.");
+        telemetry.addLine("Gamepad 1 R2 aligns. Gamepad 2 R2 stops the shooter.");
         telemetry.update();
 
         waitForStart();
 
         imu.resetYaw();
-        shooter.runAtFixedSpeed();
+        if (!shooterOverride.stopIfPressed(gamepad2, gamepad2)) {
+            shooter.runAtFixedSpeed();
+        }
         boolean feedRequested = false;
         boolean previousX = false;
         boolean feedAlignmentLatched = false;
@@ -50,7 +54,10 @@ public class BlueOnePlayer extends LinearOpMode {
                 break;
             }
 
-            if (gamepad1.x && !previousX) {
+            shooterOverride.update(gamepad2, gamepad2);
+            if (!shooter.isOn()) {
+                feedRequested = false;
+            } else if (gamepad1.x && !previousX) {
                 feedRequested = !feedRequested;
             }
             previousX = gamepad1.x;
@@ -72,7 +79,7 @@ public class BlueOnePlayer extends LinearOpMode {
                 feedAlignmentLatched = true;
             }
 
-            boolean feederRunning = feedRequested && feedAlignmentLatched;
+            boolean feederRunning = shooter.isOn() && feedRequested && feedAlignmentLatched;
             feeder.setFeeding(feederRunning);
             intake.intake(gamepad1);
             pollenPusher.pollenPusher(gamepad1);

@@ -225,7 +225,7 @@ public class LimelightScoringVihaan extends OpMode {
 
         for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
             int tagId = tag.getFiducialId();
-            if (tagId == 38 || tagId == 39 || tagId == 40 || tagId == 41) {
+            if (tagId == 42 || tagId == 43 || tagId == 44 || tagId == 45) {
                 return true;
             }
         }

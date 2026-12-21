@@ -28,7 +28,7 @@ public class BlueWait extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private final Pose startPose = poseFactory.of(133, 9, 270);
     private final Pose shootingPose = poseFactory.of(81.46, 17, 270);
-    private final Pose parkingPose = poseFactory.of(129, 18, 270);
+    private final Pose parkingPose = poseFactory.of(130.65, 17.06, 0);
 
     private com.pedropathing.follower.Follower follower;
     private Intake intake;

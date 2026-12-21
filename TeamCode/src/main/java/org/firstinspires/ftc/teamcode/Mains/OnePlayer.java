@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.shooterOveride;
 
 /**
  * TeleOp with no Limelight and no odometry.
@@ -28,6 +29,7 @@ public class OnePlayer extends LinearOpMode {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
         TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
+        shooterOveride shooterOverride = new shooterOveride(shooter);
         Intake intake = new Intake(hardwareMap);
         TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
@@ -45,7 +47,7 @@ public class OnePlayer extends LinearOpMode {
             }
 
             mecanum.drive(gamepad1);
-            shooter.update(gamepad1);
+            shooterOverride.update(gamepad2, gamepad1);
             feeder.update(shooter.isOn());
             intake.intake(gamepad1);
             pollenPusher.pollenPusher(gamepad1);

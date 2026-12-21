@@ -88,6 +88,12 @@ public class TeleOpShooter {
         shooterMotor.setPower(0);
     }
 
+    /** Stops and records the toggle state so a held Y cannot restart the motor. */
+    public void stop(Gamepad gamepad) {
+        previousY = gamepad.y;
+        stop();
+    }
+
     public double getTargetVelocityTicksPerSecond() {
         return SHOOTER_SPEED_FRACTION * maxTicksPerSecond;
     }

@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.shooterOveride;
 
 @TeleOp(name = "OnePlayer PID Turret", group = "Mains")
 public class PIDControllerMain extends LinearOpMode {
@@ -22,6 +23,7 @@ public class PIDControllerMain extends LinearOpMode {
 
         NoOdometryMecanum mecanum = new NoOdometryMecanum(hardwareMap);
         TeleOpShooter shooter = new TeleOpShooter(hardwareMap);
+        shooterOveride shooterOverride = new shooterOveride(shooter);
         Intake intake = new Intake(hardwareMap);
         TeleOpFeeder feeder = new TeleOpFeeder(hardwareMap);
         PollenPusher pollenPusher = new PollenPusher(hardwareMap);
@@ -65,7 +67,7 @@ public class PIDControllerMain extends LinearOpMode {
             }
 
             // Keep the OnePlayer mechanism controls and their button mappings.
-            shooter.update(gamepad1);
+            shooterOverride.update(gamepad2, gamepad1);
             feeder.update(shooter.isOn());
             intake.intake(gamepad1);
             pollenPusher.pollenPusher(gamepad1);

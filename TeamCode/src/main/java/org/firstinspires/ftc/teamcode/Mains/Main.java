@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.MecanumDrive;
 import org.firstinspires.ftc.teamcode.Subsystems.PIDController;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.shooterOveride;
 
 
 @TeleOp(name = "Joystick Operations")
@@ -23,6 +24,7 @@ public class Main extends OpMode {
     private PIDController turretPID;
 
     private TeleOpShooter shooter;
+    private shooterOveride shooterOverride;
 
 
     private double endGameStart;
@@ -43,6 +45,7 @@ public class Main extends OpMode {
         limelightLocalizer = new LimelightLocalizer(hardwareMap);
         turretPID = new PIDController();
         shooter = new TeleOpShooter(hardwareMap);
+        shooterOverride = new shooterOveride(shooter);
 
 
         isEndGame = false;
@@ -69,7 +72,7 @@ public class Main extends OpMode {
 
         // Hold left trigger = intake; Y toggles shooter and delayed feeder.
         intake.intake(gamepad1);
-        shooter.update(gamepad1);
+        shooterOverride.update(gamepad2, gamepad1);
         feeder.update(shooter.isOn());
 
 

@@ -4,6 +4,7 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -135,7 +136,13 @@ public class BlueWaitNoParking extends OpMode {
             return false;
         }
 
-        return !result.getFiducialResults().isEmpty();
+        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+            int tagId = tag.getFiducialId();
+            if (tagId == 38 || tagId == 39 || tagId == 40 || tagId == 41) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void stopMechanisms() {

@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.NoOdometryMecanum;
 import org.firstinspires.ftc.teamcode.Subsystems.PollenPusher;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpFeeder;
 import org.firstinspires.ftc.teamcode.Subsystems.TeleOpShooter;
+import org.firstinspires.ftc.teamcode.Subsystems.shooterOveride;
 import org.firstinspires.ftc.teamcode.Subsystems.pollenpusherbutton;
 
 
@@ -44,6 +45,7 @@ public class pollenpushermain extends OpMode {
 
     private NoOdometryMecanum mecanum;
     private TeleOpShooter shooter;
+    private shooterOveride shooterOverride;
     private Intake intake;
     private TeleOpFeeder feeder;
     private PollenPusher pollenPusher;
@@ -58,6 +60,7 @@ public class pollenpushermain extends OpMode {
 
         mecanum = new NoOdometryMecanum(hardwareMap);
         shooter = new TeleOpShooter(hardwareMap);
+        shooterOverride = new shooterOveride(shooter);
         intake = new Intake(hardwareMap);
         feeder = new TeleOpFeeder(hardwareMap);
         pollenPusher = new PollenPusher(hardwareMap);
@@ -106,7 +109,7 @@ public class pollenpushermain extends OpMode {
         }
 
 
-        shooter.update(gamepad2);
+        shooterOverride.update(gamepad2, gamepad2);
         feeder.update(shooter.isOn());
         intake.intake(gamepad2);
         pollenPusher.pollenPusher(gamepad2);
